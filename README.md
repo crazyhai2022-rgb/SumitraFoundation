@@ -34,7 +34,7 @@ Seedha UPI (QR) se aaya donation automatically verify nahi hota, isliye uska Pur
 
 ## Photos
 
-Shuru ki photos Unsplash (free licence) ki hain aur sirf illustration ke liye hain. Admin se apni asli photos upload karein.
+Shuru ki photos (sponsor items samet) Unsplash (free licence) ki hain aur sirf illustration ke liye hain. Admin se apni asli photos upload karein.
 
 ## Backup
 

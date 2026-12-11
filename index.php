@@ -15,6 +15,12 @@ page_head('', 'index.php');
   </div>
 </section>
 
+<?php if ($list = items('sponsor')) {
+    sponsor_section($list, '');
+} ?>
+
+<section class="section soft"><div class="wrap narrow"><?php donate_box(); ?></div></section>
+
 <?php if ($list = items('program')): ?>
 <section class="section"><div class="wrap">
   <h2 class="title">What We Do</h2>
@@ -22,12 +28,6 @@ page_head('', 'index.php');
   <?php program_cards($list); ?>
 </div></section>
 <?php endif ?>
-
-<section class="section soft"><div class="wrap narrow"><?php donate_box(); ?></div></section>
-
-<?php if ($list = items('sponsor')) {
-    sponsor_section($list, '');
-} ?>
 
 <section class="section soft"><div class="wrap split">
   <img loading="lazy" src="<?= e(img(s('about_image'))) ?>" alt="">

@@ -74,10 +74,10 @@ function default_settings(): array
 function sponsor_seed(): array
 {
     return [
-        ['sponsor', 'Rice Bag (25 KG)', 'Helps serve around 150 plates of rice', 'assets/items/rice.svg', 1201, '100'],
-        ['sponsor', 'Dal Bag (25 KG)', 'Protein for around 150 meals', 'assets/items/dal.svg', 2801, '100'],
-        ['sponsor', 'Cooking Oil (15 L)', 'Helps cook around 300 meals', 'assets/items/oil.svg', 2401, '100'],
-        ['sponsor', 'Family Ration Kit', 'One month of basics for a family in need', 'assets/items/ration.svg', 901, '100'],
+        ['sponsor', 'Rice Bag (25 KG)', 'Helps serve around 150 plates of rice', UNSPLASH . '1645331465778-eb409d112198', 1201, '100'],
+        ['sponsor', 'Dal Bag (25 KG)', 'Protein for around 150 meals', UNSPLASH . '1780478238047-13e4e6c07cba', 2801, '100'],
+        ['sponsor', 'Cooking Oil (15 L)', 'Helps cook around 300 meals', UNSPLASH . '1552592074-ea7a91b851b3', 2401, '100'],
+        ['sponsor', 'Family Ration Kit', 'One month of basics for a family in need', UNSPLASH . '1472141521881-95d0e87e2e39', 901, '100'],
     ];
 }
 

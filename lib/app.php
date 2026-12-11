@@ -68,6 +68,9 @@ function db(): PDO
     if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v2"')->fetch()) {
         upgrade_v2($pdo);
     }
+    if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v3"')->fetch()) {
+        upgrade_v3($pdo);
+    }
     return $pdo;
 }
 
@@ -88,6 +91,17 @@ function upgrade_v2(PDO $pdo): void
         $pdo->exec('DELETE FROM settings WHERE k = "amounts" AND v = "101, 251, 501, 1001, 2501, 5001"');
     }
     $pdo->commit();
+}
+
+/** Swaps the earlier item drawings for photos. Pictures the owner uploaded are left alone. */
+function upgrade_v3(PDO $pdo): void
+{
+    $photos = array_column(sponsor_seed(), 3);
+    $st = $pdo->prepare('UPDATE items SET image = ? WHERE type = "sponsor" AND image = ?');
+    foreach (['rice', 'dal', 'oil', 'ration'] as $i => $name) {
+        $st->execute([$photos[$i], "assets/items/{$name}.svg"]);
+    }
+    $pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v3", "1")');
 }
 
 function settings(bool $reload = false): array
