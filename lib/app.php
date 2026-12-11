@@ -244,8 +244,8 @@ function phone10(string $v): string
 function rich(string $text): string
 {
     $text = str_replace(
-        ['{name}', '{phone}', '{email}', '{address}'],
-        [s('site_name'), s('phone'), s('email') ?: s('phone'), s('address')],
+        ['{name}', '{owner}', '{phone}', '{email}', '{address}'],
+        [s('site_name'), s('owner_name'), s('phone'), s('email') ?: s('phone'), s('address')],
         $text
     );
     $html = '';

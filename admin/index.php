@@ -13,7 +13,7 @@ const SECTIONS = [
         'site_name' => ['Foundation name'], 'tagline' => ['Tagline'],
         'site_url' => ['Website address (e.g. https://yourdomain.org)'],
         'logo' => ['Header logo', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
-        'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'],
+        'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'], 'owner_name' => ['Business owner name'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
         'contact_on' => ['Show Contact in top menu, contact form and volunteer strip', 'toggle'],
         'seo_title' => ['Google title'], 'seo_description' => ['Google description', 'area'],

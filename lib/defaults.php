@@ -13,6 +13,7 @@ function default_settings(): array
         'phone' => '+91 6371490862',
         'email' => 'info@sumitrafoundation.online',
         'address' => 'Jajpur, Odisha, India',
+        'owner_name' => 'Sahil Kumar',
         'facebook' => '',
         'instagram' => '',
         'youtube' => '',
@@ -145,6 +146,11 @@ function default_terms(): string
 {
     return <<<'TXT'
 By using this website of {name} you agree to these terms.
+
+## Business owner
+Business owner: {owner}
+Business name: {name}
+Address: {address}
 
 ## E-books
 - E-books are digital products in PDF form. No printed copy is sent.
