@@ -23,7 +23,7 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     json_out(['error' => 'Please enter a valid email or leave it empty.'], 422);
 }
 if (!isset(gateways()[$gateway])) {
-    json_out(['error' => 'This donation option is not available.'], 422);
+    json_out(['error' => 'This payment option is not available.'], 422);
 }
 
 // For sponsored items the price always comes from the server, never from the browser.

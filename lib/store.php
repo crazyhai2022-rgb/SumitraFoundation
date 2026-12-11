@@ -74,3 +74,18 @@ function upgrade_v5(PDO $pdo): void
     }
     $pdo->commit();
 }
+
+/** Books whose PDF was placed in data/ebooks/<title-slug>.pdf by hand get linked automatically, once. */
+function upgrade_v6(PDO $pdo): void
+{
+    $pdo->beginTransaction();
+    if ($pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v6", "1")')) {
+        foreach ($pdo->query('SELECT id, title FROM items WHERE type = "book" AND file = ""')->fetchAll() as $b) {
+            $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($b['title'])), '-');
+            if ($slug !== '' && is_file(ebook_path($slug . '.pdf'))) {
+                $pdo->prepare('UPDATE items SET file = ? WHERE id = ?')->execute([$slug . '.pdf', $b['id']]);
+            }
+        }
+    }
+    $pdo->commit();
+}

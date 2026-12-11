@@ -77,6 +77,9 @@ function db(): PDO
     if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v5"')->fetch()) {
         upgrade_v5($pdo);
     }
+    if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v6"')->fetch()) {
+        upgrade_v6($pdo);
+    }
     return $pdo;
 }
 
