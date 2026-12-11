@@ -5,6 +5,9 @@ $in = json_in();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_ok($in['csrf'] ?? null)) {
     json_out(['error' => 'Page expired. Please refresh and try again.'], 403);
 }
+if (s('contact_on') !== '1') {
+    json_out(['error' => 'The contact form is switched off.'], 404);
+}
 if (clean($in['website'] ?? '') !== '') {
     json_out(['ok' => true]); // hidden field filled in: a bot
 }

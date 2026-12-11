@@ -15,15 +15,19 @@ page_head('', 'index.php');
   </div>
 </section>
 
-<section class="wrap narrow lift"><?php donate_widget(); ?></section>
-
-<?php if ($list = items('sponsor')): ?>
+<?php if ($list = items('program')): ?>
 <section class="section"><div class="wrap">
-  <h2 class="title">Sponsor an Item</h2>
-  <p class="sub">Choose exactly what your donation supports.</p>
-  <?php sponsor_cards($list); ?>
+  <h2 class="title">What We Do</h2>
+  <p class="sub">Compassion in action</p>
+  <?php program_cards($list); ?>
 </div></section>
 <?php endif ?>
+
+<section class="section soft"><div class="wrap narrow"><?php donate_box(); ?></div></section>
+
+<?php if ($list = items('sponsor')) {
+    sponsor_section($list, '');
+} ?>
 
 <section class="section soft"><div class="wrap split">
   <img loading="lazy" src="<?= e(img(s('about_image'))) ?>" alt="">
@@ -34,14 +38,6 @@ page_head('', 'index.php');
     <a class="btn alt" href="<?= e(url('about.php')) ?>">Read More</a>
   </div>
 </div></section>
-
-<?php if ($list = items('program')): ?>
-<section class="section"><div class="wrap">
-  <h2 class="title">What We Do</h2>
-  <p class="sub">Compassion in action</p>
-  <?php program_cards($list); ?>
-</div></section>
-<?php endif ?>
 
 <?php if ($list = items('stat')): ?>
 <section class="section dark"><div class="wrap">
@@ -68,8 +64,10 @@ page_head('', 'index.php');
 <section class="india"><img loading="lazy" width="736" height="350" src="<?= e(img(s('india_image'), 1600)) ?>" alt="India — our culture and our people"></section>
 <?php endif ?>
 
+<?php if (s('contact_on') === '1'): ?>
 <section class="cta"><div class="wrap">
   <div><h2><?= e(s('cta_title')) ?></h2><p><?= e(s('cta_text')) ?></p></div>
   <a class="btn big light" href="<?= e(url('contact.php')) ?>">Become a Volunteer</a>
 </div></section>
+<?php endif ?>
 <?php page_foot();

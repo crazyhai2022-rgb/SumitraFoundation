@@ -16,6 +16,7 @@ function default_settings(): array
         'facebook' => '',
         'instagram' => '',
         'youtube' => '',
+        'contact_on' => '0',
 
         'topbar' => 'Together for education, food and dignity in Jajpur, Odisha',
         'hero_title' => 'Together, We Rise For A Better Tomorrow',
@@ -29,9 +30,14 @@ function default_settings(): array
         'vision' => 'A society where no child misses school for want of books and no one sleeps hungry.',
         'donate_title' => 'Choose an Amount to Donate',
         'donate_text' => 'Every contribution, big or small, helps someone in need.',
-        'amounts' => '101, 251, 501, 1001, 2501, 5001',
+        'amounts' => '101=2 meals, 251=5 meals, 501=10 meals, 1001=20 meals, 2501=50 meals, 5001=100 meals',
         'min_amount' => '10',
         'india_image' => 'assets/india.jpg',
+
+        'sponsor_label' => 'Sponsor Food Items',
+        'sponsor_title' => 'Every Meal You Sponsor Brings Hope',
+        'sponsor_text' => 'Choose exactly what your donation buys. Sponsor a full item and it goes into the food we cook and distribute.',
+        'sponsor_note' => 'Transparency note: sponsorship contributions are used to buy food items and cover the direct costs of cooking and distributing meals.',
 
         'cta_title' => 'Can’t donate? Give your time.',
         'cta_text' => 'Join us as a volunteer and help us reach more people.',
@@ -64,6 +70,17 @@ function default_settings(): array
     ];
 }
 
+/** The last value is the target quantity of the progress bar. */
+function sponsor_seed(): array
+{
+    return [
+        ['sponsor', 'Rice Bag (25 KG)', 'Helps serve around 150 plates of rice', 'assets/items/rice.svg', 1201, '100'],
+        ['sponsor', 'Dal Bag (25 KG)', 'Protein for around 150 meals', 'assets/items/dal.svg', 2801, '100'],
+        ['sponsor', 'Cooking Oil (15 L)', 'Helps cook around 300 meals', 'assets/items/oil.svg', 2401, '100'],
+        ['sponsor', 'Family Ration Kit', 'One month of basics for a family in need', 'assets/items/ration.svg', 901, '100'],
+    ];
+}
+
 /** type, title, body, image, amount, extra */
 function seed_items(): array
 {
@@ -72,9 +89,7 @@ function seed_items(): array
         ['program', 'Food Support', 'Cooked meals and ration kits for families and people facing hunger.', UNSPLASH . '1662101875545-0b0cb8b7795b', 0, '🍛'],
         ['program', 'Women Empowerment', 'Encouraging women with skills, awareness and support to become self-reliant.', UNSPLASH . '1724737419548-1e733c69efd5', 0, '👩'],
         ['program', 'Care For Elders', 'Food, essentials and companionship for elderly people who need help.', UNSPLASH . '1769013649705-ceb23092c673', 0, '👴'],
-        ['sponsor', 'School Kit', 'Bag, notebooks and stationery for one child', UNSPLASH . '1569173675610-42c361a86e37', 501, '0'],
-        ['sponsor', 'Family Ration Kit', 'Basic groceries for a family in need', UNSPLASH . '1758390286125-bd31d5c8f592', 901, '0'],
-        ['sponsor', 'Rice Bag (25 KG)', 'Rice for community meals', UNSPLASH . '1677128912094-36d988ce198b', 1201, '0'],
+        ...sponsor_seed(),
         ['gallery', 'Learning together', '', UNSPLASH . '1569173675610-42c361a86e37', 0, ''],
         ['gallery', 'Classroom', '', UNSPLASH . '1692269725911-87697c558be1', 0, ''],
         ['gallery', 'Community meals', '', UNSPLASH . '1677128912094-36d988ce198b', 0, ''],

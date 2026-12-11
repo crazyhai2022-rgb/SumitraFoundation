@@ -51,26 +51,34 @@
     p.classList.toggle('ok', ok);
   };
 
-  $$('.donate-form').forEach((form) => {
-    const amount = form.elements.amount;
+  $$('.amount-form').forEach((form) => {
+    const input = form.elements.amount;
+    const label = $('[data-label]', form);
+    const update = () => {
+      label.textContent = +input.value > 0 ? `DONATE ₹${(+input.value).toLocaleString('en-IN')} ❤️` : 'SELECT AN AMOUNT';
+      $$('[data-amount]', form).forEach((b) => b.classList.toggle('on', b.dataset.amount === input.value));
+    };
+    $$('[data-amount]', form).forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.amount; update(); }));
+    input.addEventListener('input', update);
+    update();
+  });
+
+  $$('.sponsor').forEach((form) => {
     const qty = form.elements.qty;
+    const update = (n) => {
+      qty.value = Math.min(100, Math.max(1, n || 1));
+      $('[data-total]', form).textContent = (qty.value * qty.dataset.price).toLocaleString('en-IN');
+    };
+    $$('[data-step]', form).forEach((b) => b.addEventListener('click', () => update(+qty.value + +b.dataset.step)));
+    qty.addEventListener('change', () => update(+qty.value));
+  });
 
-    $$('[data-amount]', form).forEach((b) =>
-      b.addEventListener('click', () => {
-        amount.value = b.dataset.amount;
-        $$('[data-amount]', form).forEach((x) => x.classList.toggle('on', x === b));
-      })
-    );
-    amount?.addEventListener('input', () => $$('[data-amount]', form).forEach((x) => x.classList.remove('on')));
-    qty?.addEventListener('input', () => {
-      $('[data-total]', form).textContent = (Math.max(1, +qty.value || 1) * +qty.dataset.price).toLocaleString('en-IN');
-    });
-
+  $$('.donate-form').forEach((form) => {
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const data = Object.fromEntries(new FormData(form));
-      if (amount && !(+data.amount > 0)) return say(form, 'Please choose or enter an amount.');
       if (!data.name.trim() || data.phone.replace(/\D/g, '').length < 10) return say(form, 'Please enter your name and mobile number.');
+      if (form.dataset.live !== '1') return say(form, 'Online payment is not active yet. Please try again soon.');
 
       const button = $('[type=submit]', form);
       button.disabled = true;

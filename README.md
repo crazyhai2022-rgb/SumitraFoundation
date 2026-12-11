@@ -24,11 +24,10 @@ Cashfree live karne ke liye mode `Live (production)` karein aur Cashfree dashboa
 | Event | Kab | Kahan se |
 |---|---|---|
 | PageView | har page | Pixel + server |
-| ViewContent | donate page | Pixel + server |
+| ViewContent | donate / payment page | Pixel + server |
 | InitiateCheckout | payment shuru | Pixel + server |
 | Purchase | gateway ne payment confirm kiya | Pixel + server |
-| Lead | contact / volunteer form | Pixel + server |
-| Contact | call / email click | Pixel + server |
+| Lead | contact / volunteer form (jab admin me Contact on ho) | Pixel + server |
 
 Dono taraf same `event_id` jata hai, isliye Meta double count nahi karta.
 Seedha UPI (QR) se aaya donation automatically verify nahi hota, isliye uska Purchase event nahi jata.

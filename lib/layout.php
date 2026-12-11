@@ -6,6 +6,9 @@ function page_head(string $title = '', string $active = ''): void
     $pixel = preg_replace('/\D/', '', s('pixel_id'));
     $pageEventId = 'pv_' . bin2hex(random_bytes(10));
     $nav = ['index.php' => 'Home', 'about.php' => 'About Us', 'programs.php' => 'Our Causes', 'gallery.php' => 'Gallery', 'contact.php' => 'Contact'];
+    if (s('contact_on') !== '1') {
+        unset($nav['contact.php']);
+    }
     ?>
 <!doctype html>
 <html lang="en">
@@ -71,7 +74,6 @@ fbq('track', 'PageView', {}, {eventID: SF.pageEventId});
 
 function page_foot(): void
 {
-    $tel = preg_replace('/[^\d+]/', '', s('phone'));
     ?>
 </main>
 <footer class="footer">
@@ -93,9 +95,9 @@ function page_foot(): void
       <a href="<?= e(url('donate.php')) ?>">Donate</a>
     </div>
     <div>
-      <h3>Contact Us</h3>
-      <a href="tel:<?= e($tel) ?>" data-track="Contact">📞 <?= e(s('phone')) ?></a>
-      <?php if (s('email') !== ''): ?><a href="mailto:<?= e(s('email')) ?>" data-track="Contact">✉️ <?= e(s('email')) ?></a><?php endif ?>
+      <h3>Our Details</h3>
+      <span>📞 <?= e(s('phone')) ?></span>
+      <?php if (s('email') !== ''): ?><span>✉️ <?= e(s('email')) ?></span><?php endif ?>
       <span>📍 <?= e(s('address')) ?></span>
     </div>
     <div>
@@ -113,61 +115,79 @@ function page_foot(): void
 <?php
 }
 
-function donate_widget(?array $item = null): void
+/** Step 1: choose an amount. Continues to the payment page. */
+function donate_box(): void
 {
     $min = max(1, (int) s('min_amount'));
-    $amounts = array_filter(array_map('intval', explode(',', s('amounts'))), fn($a) => $a >= $min);
     $gw = gateways();
     ?>
 <div class="card donate" id="donate">
-  <h2><?= e($item ? 'Sponsor: ' . $item['title'] : s('donate_title')) ?></h2>
-  <p class="muted"><?= e($item ? $item['body'] : s('donate_text')) ?></p>
-  <?php if ($gw): ?>
-  <form class="donate-form" novalidate>
+  <h2><?= e(s('donate_title')) ?></h2>
+  <p class="muted"><?= e(s('donate_text')) ?></p>
+  <form class="amount-form" action="<?= e(url('donate.php')) ?>" method="get">
+    <div class="amounts">
+      <?php foreach (explode(',', s('amounts')) as $part):
+          [$a, $label] = array_pad(explode('=', $part, 2), 2, '');
+          if ((int) $a < $min) {
+              continue;
+          } ?>
+        <button type="button" data-amount="<?= (int) $a ?>"><b>₹<?= number_format((int) $a) ?></b><?php if (trim($label) !== ''): ?><small><?= e(trim($label)) ?></small><?php endif ?></button>
+      <?php endforeach ?>
+    </div>
+    <label>Or enter a custom amount
+      <span class="rupee"><input type="number" name="amount" min="<?= $min ?>" max="500000" inputmode="numeric" placeholder="Enter amount" required></span>
+    </label>
+    <button class="btn block big grad" type="submit" data-label>SELECT AN AMOUNT</button>
+    <p class="muted small center">🔒 Secure checkout<?= $gw ? ' powered by ' . e(implode(' / ', $gw)) : '' ?> • UPI, Card, NetBanking, Wallet</p>
+  </form>
+</div>
+<?php
+}
+
+/** Step 2: donor details and payment. */
+function checkout_form(int $amount, ?array $item, int $qty): void
+{
+    $gw = gateways();
+    ?>
+<div class="card donate">
+  <h2>Complete Your Donation</h2>
+  <div class="summary">
+    <span><?= $item ? e($item['title']) . ' × ' . $qty : 'Donation' ?></span>
+    <b>₹<?= number_format($amount) ?></b>
+  </div>
+  <form class="donate-form" data-live="<?= $gw ? 1 : 0 ?>" novalidate>
     <?php if ($item): ?>
       <input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>">
-      <label>Quantity <input type="number" name="qty" value="1" min="1" max="100" data-price="<?= (int) $item['amount'] ?>"></label>
-      <p class="total">Total: ₹<span data-total><?= number_format((int) $item['amount']) ?></span></p>
+      <input type="hidden" name="qty" value="<?= $qty ?>">
     <?php else: ?>
-      <div class="amounts">
-        <?php foreach ($amounts as $a): ?><button type="button" data-amount="<?= $a ?>">₹<?= number_format($a) ?></button><?php endforeach ?>
-      </div>
-      <label>Or enter a custom amount (₹) <input type="number" name="amount" min="<?= $min ?>" inputmode="numeric"></label>
+      <input type="hidden" name="amount" value="<?= $amount ?>">
     <?php endif ?>
-    <div class="grid2">
-      <label>Full name <input name="name" required maxlength="80" autocomplete="name"></label>
-      <label>Mobile number <input name="phone" type="tel" required maxlength="15" autocomplete="tel"></label>
-    </div>
-    <label>Email (optional) <input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label>Full name <input name="name" required maxlength="80" autocomplete="name"></label>
+    <label>Email <input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label>Mobile number <input name="phone" type="tel" required maxlength="15" autocomplete="tel"></label>
     <?php if (count($gw) > 1): ?>
       <div class="gateways">
         <?php $first = true; foreach ($gw as $k => $label): ?>
           <label><input type="radio" name="gateway" value="<?= $k ?>"<?= $first ? ' checked' : '' ?>> Pay with <?= $label ?></label>
         <?php $first = false; endforeach ?>
       </div>
-    <?php else: ?>
+    <?php elseif ($gw): ?>
       <input type="hidden" name="gateway" value="<?= array_key_first($gw) ?>">
     <?php endif ?>
     <p class="form-msg" role="alert"></p>
-    <button class="btn block" type="submit">Donate Now ❤️</button>
-    <p class="muted small">🔒 Secure checkout • UPI, Card, NetBanking, Wallet</p>
+    <button class="btn block big grad" type="submit">PAY ₹<?= number_format($amount) ?></button>
+    <p class="muted small center">🔒 Secure checkout • UPI, Card, NetBanking, Wallet</p>
+    <p class="center"><a class="link" href="<?= e(url('donate.php')) ?>">← Change amount</a></p>
   </form>
-  <?php endif ?>
 
   <?php if (s('upi_id') !== ''):
-      $upi = 'upi://pay?pa=' . rawurlencode(s('upi_id')) . '&pn=' . rawurlencode(s('upi_name')) . '&cu=INR'
-          . ($item ? '&am=' . (int) $item['amount'] : ''); ?>
+      $upi = 'upi://pay?pa=' . rawurlencode(s('upi_id')) . '&pn=' . rawurlencode(s('upi_name')) . '&cu=INR&am=' . $amount; ?>
     <div class="upi">
       <h3>Donate by UPI</h3>
       <?php if (s('upi_qr') !== ''): ?><img src="<?= e(img(s('upi_qr'))) ?>" alt="UPI QR code"><?php endif ?>
       <p><b><?= e(s('upi_id')) ?></b></p>
       <a class="btn alt" href="<?= e($upi) ?>">Open UPI App</a>
     </div>
-  <?php endif ?>
-
-  <?php if (!$gw && s('upi_id') === ''): ?>
-    <p>Online donation will open soon. To donate now, please contact us.</p>
-    <a class="btn" href="tel:<?= e(preg_replace('/[^\d+]/', '', s('phone'))) ?>" data-track="Contact">📞 Call <?= e(s('phone')) ?></a>
   <?php endif ?>
 </div>
 <?php
@@ -187,26 +207,42 @@ function program_cards(array $programs): void
     echo '</div>';
 }
 
-function sponsor_cards(array $list): void
+function sponsor_section(array $list, string $class = 'soft'): void
 {
-    echo '<div class="cards">';
     $st = db()->prepare('SELECT COALESCE(SUM(qty), 0) FROM donations WHERE item_id = ? AND status = "paid"');
-    foreach ($list as $p) {
+    ?>
+<section class="section <?= e($class) ?>" id="sponsor"><div class="wrap">
+  <p class="eyebrow center"><?= e(s('sponsor_label')) ?></p>
+  <h2 class="title"><?= e(s('sponsor_title')) ?></h2>
+  <p class="sub"><?= e(s('sponsor_text')) ?></p>
+  <div class="cards">
+    <?php foreach ($list as $p):
         $st->execute([$p['id']]);
         $done = (int) $st->fetchColumn();
         $goal = (int) $p['extra'];
-        echo '<article class="card tile">';
-        if ($p['image'] !== '') {
-            echo '<img loading="lazy" src="' . e(img($p['image'], 600)) . '" alt="' . e($p['title']) . '">';
-        }
-        echo '<div><h3>' . e($p['title']) . '</h3><p>' . e($p['body']) . '</p>';
-        if ($goal > 0) {
-            echo '<progress max="' . $goal . '" value="' . min($done, $goal) . '"></progress><p class="small muted">' . $done . ' of ' . $goal . ' sponsored</p>';
-        }
-        echo '<p class="price">₹' . number_format((int) $p['amount']) . '</p>'
-            . '<a class="btn block" href="' . e(url('donate.php?item=' . (int) $p['id'])) . '">Sponsor Now</a></div></article>';
-    }
-    echo '</div>';
+        $price = (int) $p['amount']; ?>
+      <form class="card sponsor" action="<?= e(url('donate.php')) ?>" method="get">
+        <input type="hidden" name="item" value="<?= (int) $p['id'] ?>">
+        <?php if ($p['image'] !== ''): ?><img loading="lazy" src="<?= e(img($p['image'], 600)) ?>" alt="<?= e($p['title']) ?>"><?php endif ?>
+        <?php if ($goal > 0): ?>
+          <div class="goal"><span><?= $done ?> of <?= $goal ?> sponsored</span><span><?= min(100, (int) round($done * 100 / $goal)) ?>%</span></div>
+          <progress max="<?= $goal ?>" value="<?= min($done, $goal) ?>"></progress>
+        <?php endif ?>
+        <h3><?= e($p['title']) ?></h3>
+        <p class="price">₹<?= number_format($price) ?></p>
+        <p class="muted small"><?= e($p['body']) ?></p>
+        <div class="qty">Quantity
+          <span><button type="button" data-step="-1" aria-label="Less">−</button><input name="qty" value="1" inputmode="numeric" data-price="<?= $price ?>" aria-label="Quantity"><button type="button" data-step="1" aria-label="More">+</button></span>
+        </div>
+        <p class="total">Total: ₹<span data-total><?= number_format($price) ?></span></p>
+        <button class="btn block grad" type="submit">DONATE NOW ❤️</button>
+      </form>
+    <?php endforeach ?>
+  </div>
+  <div class="badges"><span>🔒 Secure Donation</span><span>🤝 Used For Charitable Work</span></div>
+  <?php if (s('sponsor_note') !== ''): ?><p class="muted small center"><?= e(s('sponsor_note')) ?></p><?php endif ?>
+</div></section>
+<?php
 }
 
 function contact_form(): void

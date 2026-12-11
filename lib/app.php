@@ -62,9 +62,32 @@ function db(): PDO
                 $st->execute([...$row, $i]);
             }
         }
+        $pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v2", "1")');
         $pdo->commit();
     }
+    if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v2"')->fetch()) {
+        upgrade_v2($pdo);
+    }
     return $pdo;
+}
+
+/** Moves an existing site to the new sponsor items, unless the owner already changed them. */
+function upgrade_v2(PDO $pdo): void
+{
+    $pdo->beginTransaction();
+    if ($pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v2", "1")')) {
+        $edited = $pdo->query('SELECT COUNT(*) FROM items WHERE type = "sponsor"
+            AND (image NOT LIKE "https://images.unsplash.com/%" OR title NOT IN ("School Kit", "Family Ration Kit", "Rice Bag (25 KG)"))')->fetchColumn();
+        if (!$edited) {
+            $pdo->exec('DELETE FROM items WHERE type = "sponsor"');
+            $st = $pdo->prepare('INSERT INTO items (type, title, body, image, amount, extra, sort) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            foreach (sponsor_seed() as $i => $row) {
+                $st->execute([...$row, $i]);
+            }
+        }
+        $pdo->exec('DELETE FROM settings WHERE k = "amounts" AND v = "101, 251, 501, 1001, 2501, 5001"');
+    }
+    $pdo->commit();
 }
 
 function settings(bool $reload = false): array

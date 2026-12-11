@@ -1,6 +1,10 @@
 <?php
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+if (s('contact_on') !== '1') {
+    header('Location: ' . url('index.php'));
+    exit;
+}
 page_head('Contact Us', 'contact.php');
 $tel = preg_replace('/[^\d+]/', '', s('phone'));
 ?>

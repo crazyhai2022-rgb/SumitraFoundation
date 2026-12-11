@@ -11,6 +11,7 @@ const SECTIONS = [
         'logo' => ['Header logo', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
         'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
+        'contact_on' => ['Show Contact page, contact form and volunteer strip', 'toggle'],
         'seo_title' => ['Google title'], 'seo_description' => ['Google description', 'area'],
     ]],
     'content' => ['Page Text & Images', [
@@ -20,11 +21,12 @@ const SECTIONS = [
         'about_title' => ['About heading'], 'about_text' => ['About text', 'bigarea'], 'about_image' => ['About image', 'image'],
         'mission' => ['Mission', 'area'], 'vision' => ['Vision', 'area'],
         'india_image' => ['India banner (above the volunteer strip; empty = hidden)', 'image'],
+        'sponsor_label' => ['Sponsor small heading'], 'sponsor_title' => ['Sponsor heading'], 'sponsor_text' => ['Sponsor text', 'area'], 'sponsor_note' => ['Sponsor transparency note', 'area'],
         'cta_title' => ['Volunteer strip heading'], 'cta_text' => ['Volunteer strip text'],
     ]],
     'payments' => ['Donation & Payments', [
         'donate_title' => ['Donation box heading'], 'donate_text' => ['Donation box text'],
-        'amounts' => ['Amount buttons (comma separated)'], 'min_amount' => ['Minimum amount ₹'],
+        'amounts' => ['Amount buttons: amount=small text, comma separated'], 'min_amount' => ['Minimum amount ₹'],
         '_rz' => ['Razorpay', 'heading'],
         'razorpay_on' => ['Use Razorpay', 'toggle'], 'razorpay_key' => ['Key ID'],
         'razorpay_secret' => ['Key Secret', 'secret'], 'razorpay_webhook_secret' => ['Webhook Secret', 'secret'],
