@@ -43,3 +43,13 @@ Shuru ki photos (sponsor items samet) Unsplash (free licence) ki hain aur sirf i
 ## Local test
 
     php -S 127.0.0.1:8080 router.php
+
+## Gita e-book store
+
+Home page ab Bhagavad Gita e-book store hai. Foundation aur donation wala hissa `foundation.php` par hai.
+
+1. Admin → **E-Books**: har book kholo, **E-book PDF** upload karo aur Save karo. PDF ke bina book kharidi nahi ja sakti.
+2. Admin → **Payments**: Razorpay ya Cashfree ki keys daalo.
+3. Payment confirm hone par customer ko download button milta hai. Admin → **Orders & Donations** me paid order ka "Download page" link hai, jo aap customer ko bhej sakte ho.
+
+PDF files `data/ebooks/` me rehti hain: browser se seedha nahi khulti aur GitHub par nahi jaati. Photos aur text Admin → **Gita Store** se badle ja sakte hain.

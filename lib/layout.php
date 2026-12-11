@@ -5,7 +5,7 @@ function page_head(string $title = '', string $active = ''): void
     $title = $title === '' ? s('seo_title') : $title . ' | ' . s('site_name');
     $pixel = preg_replace('/\D/', '', s('pixel_id'));
     $pageEventId = 'pv_' . bin2hex(random_bytes(10));
-    $nav = ['index.php' => 'Home', 'about.php' => 'About Us', 'programs.php' => 'Our Causes', 'gallery.php' => 'Gallery', 'contact.php' => 'Contact'];
+    $nav = ['index.php' => 'Home', 'books.php' => 'E-Books', 'gita.php' => 'Bhagavad Gita', 'foundation.php' => 'Foundation', 'contact.php' => 'Contact'];
     if (s('contact_on') !== '1') {
         unset($nav['contact.php']);
     }
@@ -64,7 +64,8 @@ fbq('track', 'PageView', {}, {eventID: SF.pageEventId});
       <?php foreach ($nav as $href => $label): ?>
         <a href="<?= e(url($href)) ?>"<?= $active === $href ? ' class="on"' : '' ?>><?= $label ?></a>
       <?php endforeach ?>
-      <a class="btn" href="<?= e(url('donate.php')) ?>">Donate Now</a>
+      <a class="cart-link" href="<?= e(url('cart.php')) ?>">🛒 Cart <b data-cart-count>0</b></a>
+      <a class="btn" href="<?= e(url('books.php')) ?>">Shop E-Books</a>
     </nav>
   </div>
 </header>
@@ -89,8 +90,10 @@ function page_foot(): void
     </div>
     <div>
       <h3>Quick Links</h3>
+      <a href="<?= e(url('books.php')) ?>">E-Books</a>
+      <a href="<?= e(url('gita.php')) ?>">Bhagavad Gita</a>
       <a href="<?= e(url('about.php')) ?>">About Us</a>
-      <a href="<?= e(url('programs.php')) ?>">Our Causes</a>
+      <a href="<?= e(url('foundation.php')) ?>">Foundation Work</a>
       <a href="<?= e(url('gallery.php')) ?>">Gallery</a>
       <a href="<?= e(url('donate.php')) ?>">Donate</a>
     </div>
@@ -105,6 +108,7 @@ function page_foot(): void
       <a href="<?= e(url('policy.php?p=privacy')) ?>">Privacy Policy</a>
       <a href="<?= e(url('policy.php?p=terms')) ?>">Terms &amp; Conditions</a>
       <a href="<?= e(url('policy.php?p=refund')) ?>">Refund Policy</a>
+      <a href="<?= e(url('policy.php?p=delivery')) ?>">Delivery Policy</a>
       <a href="<?= e(url('contact.php')) ?>">Contact Us</a>
     </div>
   </div>
@@ -263,4 +267,19 @@ function contact_form(): void
   <button class="btn block" type="submit">Send</button>
 </form>
 <?php
+}
+
+function book_grid(array $list): void
+{
+    echo '<div class="shop">';
+    foreach ($list as $b) {
+        $href = e(url('book.php?id=' . (int) $b['id']));
+        echo '<article class="card book"><a href="' . $href . '">' . book_cover($b) . '</a>'
+            . '<h3><a href="' . $href . '">' . e($b['title']) . '</a></h3>'
+            . '<p class="muted small">' . e($b['body']) . '</p>'
+            . '<p class="price">₹' . number_format((int) $b['amount']) . ' <small>E-Book (PDF)</small></p>'
+            . '<button class="btn alt block" type="button" data-add="' . (int) $b['id'] . '" data-price="' . (int) $b['amount'] . '">Add to Cart</button>'
+            . '<button class="btn grad block" type="button" data-buy="' . (int) $b['id'] . '" data-price="' . (int) $b['amount'] . '">Buy Now</button></article>';
+    }
+    echo '</div>';
 }

@@ -74,6 +74,9 @@ function db(): PDO
     if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v4"')->fetch()) {
         upgrade_v4($pdo);
     }
+    if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v5"')->fetch()) {
+        upgrade_v5($pdo);
+    }
     return $pdo;
 }
 
@@ -300,3 +303,4 @@ function http_json(string $method, string $url, array $headers = [], ?array $bod
 
 require __DIR__ . '/meta.php';
 require __DIR__ . '/pay.php';
+require __DIR__ . '/store.php';

@@ -6,68 +6,59 @@ if (http_response_code() === 404 || !preg_match('#(/|/index\.php)$#', (string) p
     http_response_code(404);
 }
 page_head('', 'index.php');
+$chapters = require __DIR__ . '/lib/chapters.php';
 ?>
-<section class="hero" style="background-image:linear-gradient(rgba(11,22,48,.78),rgba(11,22,48,.62)),url('<?= e(img(s('hero_image'), 1800)) ?>')">
+<section class="hero gita-hero" style="background-image:linear-gradient(90deg,rgba(11,22,48,.92),rgba(11,22,48,.45)),url('<?= e(img(s('store_image'), 1800)) ?>')">
   <div class="wrap">
-    <h1><?= e(s('hero_title')) ?></h1>
-    <p><?= e(s('hero_text')) ?></p>
-    <a class="btn big" href="#donate"><?= e(s('hero_button')) ?> ❤️</a>
+    <p class="om">॥ ॐ श्री कृष्णाय नमः ॥</p>
+    <h1><?= e(s('store_title')) ?></h1>
+    <p><?= e(s('store_text')) ?></p>
+    <a class="btn big grad" href="#books">Shop E-Books</a>
+    <a class="btn big ghost" href="<?= e(url('gita.php')) ?>">Explore The Gita</a>
   </div>
 </section>
 
-<?php if ($list = items('sponsor')) {
-    sponsor_section($list, '');
-} ?>
-
-<section class="section soft"><div class="wrap narrow"><?php donate_box(); ?></div></section>
-
-<?php if ($list = items('program')): ?>
-<section class="section"><div class="wrap">
-  <h2 class="title">What We Do</h2>
-  <p class="sub">Compassion in action</p>
-  <?php program_cards($list); ?>
+<section class="shloka"><div class="wrap">
+  <p lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।<br>मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥</p>
+  <small>You have a right to your work, never to its fruits. — Bhagavad Gita 2.47</small>
 </div></section>
-<?php endif ?>
+
+<section class="section" id="books"><div class="wrap">
+  <p class="eyebrow center">Our E-Books</p>
+  <h2 class="title">Choose Your Gita</h2>
+  <p class="sub">Instant PDF download after purchase</p>
+  <?php book_grid(books()); ?>
+</div></section>
 
 <section class="section soft"><div class="wrap split">
-  <img loading="lazy" src="<?= e(img(s('about_image'))) ?>" alt="">
+  <img class="portrait" loading="lazy" src="<?= e(img(s('gita_image'))) ?>" alt="Shri Krishna with flute">
   <div>
-    <span class="eyebrow">About Us</span>
-    <h2><?= e(s('about_title')) ?></h2>
-    <?= rich(s('about_text')) ?>
-    <a class="btn alt" href="<?= e(url('about.php')) ?>">Read More</a>
+    <span class="eyebrow">Bhagavad Gita</span>
+    <h2><?= e(s('gita_title')) ?></h2>
+    <?= rich(s('gita_text')) ?>
+    <a class="btn alt" href="<?= e(url('gita.php')) ?>">All 18 Chapters</a>
   </div>
 </div></section>
 
-<?php if ($list = items('stat')): ?>
 <section class="section dark"><div class="wrap">
-  <h2 class="title">Our Impact So Far</h2>
-  <div class="stats"><?php foreach ($list as $i): ?><div><b><?= e($i['title']) ?></b><span><?= e($i['body']) ?></span></div><?php endforeach ?></div>
+  <div class="stats">
+    <div><b>18</b><span>Chapters</span></div>
+    <div><b>700</b><span>Verses</span></div>
+    <div><b><?= count(books()) ?></b><span>E-Books</span></div>
+  </div>
 </div></section>
-<?php endif ?>
 
-<?php if ($list = items('trust')): ?>
 <section class="section"><div class="wrap">
-  <h2 class="title">Donate With Confidence</h2>
-  <div class="cards small-cards"><?php foreach ($list as $i): ?><div class="card pad center"><h3>✅ <?= e($i['title']) ?></h3><p class="muted"><?= e($i['body']) ?></p></div><?php endforeach ?></div>
+  <h2 class="title">Begin With A Chapter</h2>
+  <div class="chapters">
+    <?php foreach (array_slice($chapters, 0, 6) as $i => [$name, $hindi, $about]): ?>
+      <div class="card chapter"><b><?= $i + 1 ?></b><div><h3><?= e($name) ?></h3><p class="muted small"><?= e($about) ?></p></div></div>
+    <?php endforeach ?>
+  </div>
 </div></section>
-<?php endif ?>
 
-<?php if ($list = items('testimonial')): ?>
-<section class="section soft"><div class="wrap">
-  <h2 class="title">Words That Keep Us Moving</h2>
-  <div class="cards"><?php foreach ($list as $i): ?><blockquote class="card pad"><p>“<?= e($i['body']) ?>”</p><b><?= e($i['title']) ?></b></blockquote><?php endforeach ?></div>
-</div></section>
-<?php endif ?>
-
-<?php if (s('india_image') !== ''): ?>
-<section class="india"><img loading="lazy" width="736" height="350" src="<?= e(img(s('india_image'), 1600)) ?>" alt="India — our culture and our people"></section>
-<?php endif ?>
-
-<?php if (s('contact_on') === '1'): ?>
 <section class="cta"><div class="wrap">
-  <div><h2><?= e(s('cta_title')) ?></h2><p><?= e(s('cta_text')) ?></p></div>
-  <a class="btn big light" href="<?= e(url('contact.php')) ?>">Become a Volunteer</a>
+  <div><h2>Seva With <?= e(s('site_name')) ?></h2><p>Support education and food for people in need.</p></div>
+  <a class="btn big light" href="<?= e(url('foundation.php')) ?>">See Our Work</a>
 </div></section>
-<?php endif ?>
 <?php page_foot();

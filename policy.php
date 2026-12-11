@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
-$pages = ['privacy' => 'Privacy Policy', 'terms' => 'Terms & Conditions', 'refund' => 'Refund Policy'];
+$pages = ['privacy' => 'Privacy Policy', 'terms' => 'Terms & Conditions', 'refund' => 'Refund Policy', 'delivery' => 'Delivery Policy'];
 $p = isset($pages[$_GET['p'] ?? '']) ? $_GET['p'] : 'privacy';
 page_head($pages[$p]);
 ?>

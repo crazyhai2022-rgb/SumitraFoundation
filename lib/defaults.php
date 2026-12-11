@@ -18,7 +18,13 @@ function default_settings(): array
         'youtube' => '',
         'contact_on' => '0',
 
-        'topbar' => 'Together for education, food and dignity in Jajpur, Odisha',
+        'topbar' => 'Bhagavad Gita e-books • Instant download after purchase',
+        'store_title' => 'Shrimad Bhagavad Gita',
+        'store_text' => 'Timeless wisdom of Shri Krishna in easy to read e-books. Choose a book, order online and download it right away.',
+        'store_image' => UNSPLASH . '1667162862361-e2dbce58db05',
+        'gita_title' => 'The Song Of The Lord',
+        'gita_text' => "The Bhagavad Gita is a conversation between Shri Krishna and Arjuna on the battlefield of Kurukshetra. It is part of the Mahabharata and has 700 verses in 18 chapters.\n\nWhen Arjuna is overcome by doubt, Krishna speaks about duty, action, knowledge, devotion and inner peace. Readers across the world turn to it for clarity in daily life.",
+        'gita_image' => UNSPLASH . '1795836077992-48266caab5c8',
         'hero_title' => 'Together, We Rise For A Better Tomorrow',
         'hero_text' => 'Sumitra Foundation works to help children learn, families eat and women and elders live with dignity. Your kindness can change someone’s day.',
         'hero_image' => UNSPLASH . '1524069290683-0457abfe42c3',
@@ -61,12 +67,13 @@ function default_settings(): array
         'graph_version' => 'v24.0',
         'domain_verification' => '',
 
-        'seo_title' => 'Sumitra Foundation | Educate, Empower, Elevate',
-        'seo_description' => 'Sumitra Foundation, Jajpur, Odisha. Support education, food, women empowerment and elder care.',
+        'seo_title' => 'Bhagavad Gita E-Books | Sumitra Foundation',
+        'seo_description' => 'Read the wisdom of Shri Krishna. Bhagavad Gita e-books in Hindi and English with instant download, from Sumitra Foundation.',
 
         'privacy_policy' => default_privacy(),
         'terms_policy' => default_terms(),
         'refund_policy' => default_refund(),
+        'delivery_policy' => default_delivery(),
     ];
 }
 
@@ -102,21 +109,21 @@ function seed_items(): array
 function default_privacy(): string
 {
     return <<<'TXT'
-{name} ("we", "us") respects your privacy. This policy explains what we collect on this website and how we use it.
+{name} ("we", "us") respects your privacy. This policy explains what we collect on this website, where you can buy Bhagavad Gita e-books and support our foundation work.
 
 ## Information we collect
-- Your name, mobile number, email and message when you donate or contact us.
-- Donation details such as amount, purpose, date and payment reference.
+- Your name, email and mobile number when you place an order, donate or write to us.
+- Order and donation details such as items, amount, date and payment reference.
 - Technical data such as IP address, browser type, pages visited and cookies.
 
 ## Payments
 Online payments are processed by third-party payment gateways such as Razorpay or Cashfree. We do not collect or store your card, UPI PIN or net banking details. The gateway's own privacy policy applies to the payment.
 
-## Cookies, Meta Pixel and Conversions API
-We use Meta Pixel and Meta Conversions API to measure and improve our campaigns. Events such as page views, donation starts, completed donations and enquiries may be shared with Meta, together with technical data and, in hashed form, your phone number, email and name. You can control ads in your Facebook or Instagram ad settings and block cookies in your browser.
+## Cookies, local storage, Meta Pixel and Conversions API
+Your cart is saved in your own browser. We use Meta Pixel and Meta Conversions API to measure and improve our campaigns. Events such as page views, add to cart, checkout, purchases and enquiries may be shared with Meta, together with technical data and, in hashed form, your phone number, email and name. You can control ads in your Facebook or Instagram ad settings and block cookies in your browser.
 
 ## How we use information
-- To process donations and send acknowledgements.
+- To process your order or donation and give you access to your e-books.
 - To reply to your enquiries.
 - To measure our campaigns and keep the website secure.
 - To meet legal and accounting requirements.
@@ -139,16 +146,18 @@ function default_terms(): string
     return <<<'TXT'
 By using this website of {name} you agree to these terms.
 
-## Use of the website
-Please use this website only for lawful purposes. Content and logo belong to {name} unless stated otherwise. Some photographs are illustrative.
+## E-books
+- E-books are digital products in PDF form. No printed copy is sent.
+- Each purchase is for your personal reading. Please do not copy, resell or share the files.
+- The books offer study and reflection on the Bhagavad Gita. They are not a substitute for medical, legal or financial advice.
+- Prices are in Indian Rupees and may change. The price shown at checkout applies.
 
 ## Donations
-- Donations are voluntary.
-- Funds are used for the charitable activities of {name}. When a specific cause is chosen we try to use the funds for it, and may use any surplus for similar work.
-- Please give correct contact details so we can acknowledge your donation.
+- Donations are voluntary and are used for the charitable activities of {name}.
+- Tax exemption applies only if a valid certificate is stated on your donation receipt.
 
-## Tax benefit
-Tax exemption applies only if a valid certificate is stated on your donation receipt.
+## Content
+Website content and logo belong to {name} unless stated otherwise. Some photographs are illustrative.
 
 ## Liability
 We try to keep information accurate, but we are not responsible for interruptions or errors caused by third-party services.
@@ -166,21 +175,47 @@ TXT;
 function default_refund(): string
 {
     return <<<'TXT'
-## Donations
-Donations made to {name} are voluntary and are generally not refundable.
+## E-books
+Because an e-book is delivered as a download, we do not offer a refund or exchange once it has been made available to you.
 
-## Wrong or duplicate payment
-If money was deducted twice, or you entered a wrong amount by mistake, contact us within 7 days with your name, mobile number, amount, date and payment reference.
+We will replace the file or refund the amount if:
+- You were charged more than once for the same order.
+- The file is damaged or is not the book you ordered, and we cannot give you a working copy.
+- Money was taken but you did not get access to the book.
+
+## Donations
+Donations are voluntary and generally not refundable. A wrong or duplicate donation may be reported within 7 days.
+
+## How to ask
+Write or call within 7 days with your name, email, mobile number, amount, date and payment reference.
 
 ## Processing
-After verification, an approved refund is sent to the original payment method, usually within 7 to 10 working days. Bank timelines may differ.
-
-## Failed payments
-If a payment failed but money was deducted, your bank or payment gateway normally returns it automatically.
+An approved refund is sent to the original payment method, usually within 7 to 10 working days. Bank timelines may differ.
 
 ## Contact
 Phone: {phone}
 Email: {email}
-{address}
+TXT;
+}
+
+function default_delivery(): string
+{
+    return <<<'TXT'
+## Digital delivery only
+All books sold on this website are e-books (PDF). Nothing is shipped by post or courier and there are no delivery charges.
+
+## When you get your book
+After your payment is confirmed, the download button appears on the order confirmation page. This is usually immediate. If your bank takes longer to confirm, refresh the page after a few minutes.
+
+## Keep your link
+Save the confirmation page link. You can open it again to download your book.
+
+## Trouble downloading
+Contact us with your name, mobile number and payment reference and we will help you.
+
+## Contact
+{name}, {address}
+Phone: {phone}
+Email: {email}
 TXT;
 }

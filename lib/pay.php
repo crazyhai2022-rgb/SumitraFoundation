@@ -77,6 +77,7 @@ function mark_paid(array $d, string $paymentId): array
             json_decode($d['tracking'], true) ?: [],
             $d,
             ['currency' => 'INR', 'value' => (int) $d['amount'], 'content_name' => $d['purpose'] ?: 'Donation']
+                + (($d['books'] ?? '') !== '' ? ['content_ids' => explode(',', $d['books']), 'content_type' => 'product'] : [])
         );
     }
     return donation_by('token', $d['token']);

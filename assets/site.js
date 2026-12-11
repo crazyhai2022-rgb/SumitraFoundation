@@ -27,8 +27,68 @@
 
   // PageView was already fired in the page head; send only the server copy, after the Pixel set its cookies.
   if (SF.pixel) setTimeout(() => post('track.php', { event: 'PageView', event_id: SF.pageEventId }).catch(() => {}), 800);
-  if ($('[data-view-content]')) track('ViewContent', { content_name: 'Donation page' });
+  const viewed = $('[data-view-content]');
+  if (viewed) track('ViewContent', { content_name: viewed.dataset.viewContent || 'Donation page', currency: 'INR', value: +viewed.dataset.price || 0 });
   $$('[data-track="Contact"]').forEach((a) => a.addEventListener('click', () => track('Contact')));
+
+  // ---- cart (kept in this browser) ----
+  const readCart = () => {
+    try { return JSON.parse(localStorage.getItem('sf_cart') || '[]').map(Number).filter(Boolean); } catch { return []; }
+  };
+  const writeCart = (ids) => {
+    localStorage.setItem('sf_cart', JSON.stringify(ids));
+    $$('[data-cart-count]').forEach((n) => (n.textContent = ids.length));
+  };
+  if (window.SF_ORDER_DONE) writeCart([]);
+  writeCart(readCart());
+
+  const addToCart = (id, price) => {
+    const ids = readCart();
+    if (ids.includes(id)) return;
+    writeCart([...ids, id]);
+    track('AddToCart', { value: price, currency: 'INR', content_ids: [id], content_type: 'product' });
+  };
+  $$('[data-add]').forEach((b) =>
+    b.addEventListener('click', () => {
+      addToCart(+b.dataset.add, +b.dataset.price);
+      b.textContent = 'Added ✓';
+    })
+  );
+  $$('[data-buy]').forEach((b) =>
+    b.addEventListener('click', () => {
+      addToCart(+b.dataset.buy, +b.dataset.price);
+      location.href = `${SF.base}/cart.php`;
+    })
+  );
+
+  const cartBox = $('[data-cart]');
+  const drawCart = () => {
+    const books = window.SF_BOOKS || [];
+    const picked = books.filter((b) => readCart().includes(b.id));
+    writeCart(picked.map((b) => b.id));
+    $('[data-cart-empty]').hidden = picked.length > 0;
+    cartBox.hidden = picked.length === 0;
+    const list = $('[data-cart-list]');
+    list.textContent = '';
+    picked.forEach((b) => {
+      const row = document.createElement('div');
+      row.className = 'cart-row';
+      const title = document.createElement('span');
+      title.textContent = b.title;
+      const price = document.createElement('b');
+      price.textContent = `₹${b.price.toLocaleString('en-IN')}`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => { writeCart(readCart().filter((id) => id !== b.id)); drawCart(); });
+      row.append(title, price, remove);
+      list.append(row);
+    });
+    const total = picked.reduce((n, b) => n + b.price, 0).toLocaleString('en-IN');
+    $('[data-cart-total]').textContent = `₹${total}`;
+    $('[type=submit]', cartBox).textContent = `BUY NOW ₹${total}`;
+  };
+  if (cartBox) drawCart();
 
   const menu = $('.menu-btn');
   menu?.addEventListener('click', () => {
@@ -78,7 +138,10 @@
       ev.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (!data.name.trim() || data.phone.replace(/\D/g, '').length < 10) return say(form, 'Please enter your name and mobile number.');
-      if (form.dataset.live !== '1') return say(form, 'Online donation is not active yet. Please try again soon.');
+      const shop = form.classList.contains('checkout-form');
+      if (shop && !/^\S+@\S+\.\S+$/.test(data.email)) return say(form, 'Please enter your email.');
+      if (form.dataset.live !== '1') return say(form, `Online ${shop ? 'ordering' : 'donation'} is not active yet. Please try again soon.`);
+      if (shop) data.books = readCart();
 
       const button = $('[type=submit]', form);
       button.disabled = true;
@@ -95,11 +158,11 @@
             amount: order.amount * 100,
             currency: 'INR',
             name: SF.name,
-            description: 'Donation',
+            description: order.description,
             prefill: order.prefill,
             theme: { color: '#f7922a' },
             handler: async (res) => {
-              say(form, 'Confirming your donation…', true);
+              say(form, 'Confirming…', true);
               try {
                 location.href = (await post('verify.php', res)).thank_you;
               } catch {

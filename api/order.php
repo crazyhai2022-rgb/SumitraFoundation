@@ -30,7 +30,25 @@ if (!isset(gateways()[$gateway])) {
 $itemId = (int) ($in['item_id'] ?? 0);
 $qty = 1;
 $purpose = '';
-if ($itemId) {
+$bookIds = '';
+if (!empty($in['books']) && is_array($in['books'])) {
+    $cart = books_by_ids(array_slice($in['books'], 0, 30));
+    if (!$cart) {
+        json_out(['error' => 'Your cart is empty. Please add a book again.'], 422);
+    }
+    if ($email === '') {
+        json_out(['error' => 'Please enter your email for the e-book order.'], 422);
+    }
+    foreach ($cart as $b) {
+        if ($b['file'] === '' || !is_file(ebook_path($b['file']))) {
+            json_out(['error' => '"' . $b['title'] . '" is not ready for download yet. Please remove it from your cart.'], 422);
+        }
+    }
+    $itemId = 0;
+    $bookIds = implode(',', array_column($cart, 'id'));
+    $amount = (int) array_sum(array_column($cart, 'amount'));
+    $purpose = mb_substr('E-book: ' . implode(', ', array_column($cart, 'title')), 0, 250);
+} elseif ($itemId) {
     $item = null;
     foreach (items('sponsor') as $i) {
         if ((int) $i['id'] === $itemId) {
@@ -46,7 +64,7 @@ if ($itemId) {
 } else {
     $amount = (int) ($in['amount'] ?? 0);
 }
-$min = max(1, (int) s('min_amount'));
+$min = $bookIds !== '' ? 1 : max(1, (int) s('min_amount'));
 if ($amount < $min || $amount > 500000) {
     json_out(['error' => "Amount must be between ₹{$min} and ₹5,00,000."], 422);
 }
@@ -59,6 +77,7 @@ db()->prepare('INSERT INTO donations (token, gateway, amount, item_id, qty, purp
     json_encode(meta_context($pageUrl)), date('Y-m-d H:i:s'),
 ]);
 $id = (int) db()->lastInsertId();
+db()->prepare('UPDATE donations SET books = ? WHERE id = ?')->execute([$bookIds, $id]);
 $setOrder = db()->prepare('UPDATE donations SET order_id = ? WHERE id = ?');
 $thankYou = site_url('thank-you.php?t=' . $token);
 
@@ -71,12 +90,12 @@ if ($gateway === 'razorpay') {
     ]);
     if ($code !== 200 || empty($res['id'])) {
         error_log("Razorpay order failed ({$code}): " . substr($raw, 0, 300));
-        json_out(['error' => 'Could not start the donation. Please try again later.'], 502);
+        json_out(['error' => $bookIds !== '' ? 'Could not start your order. Please try again later.' : 'Could not start the donation. Please try again later.'], 502);
     }
     $setOrder->execute([$res['id'], $id]);
     json_out([
         'gateway' => 'razorpay', 'key' => s('razorpay_key'), 'order_id' => $res['id'], 'amount' => $amount,
-        'token' => $token, 'thank_you' => $thankYou, 'prefill' => ['name' => $name, 'contact' => '+91' . $phone, 'email' => $email],
+        'token' => $token, 'thank_you' => $thankYou, 'description' => $bookIds !== '' ? 'E-book order' : 'Donation', 'prefill' => ['name' => $name, 'contact' => '+91' . $phone, 'email' => $email],
     ]);
 }
 
@@ -98,7 +117,7 @@ if (str_starts_with(site_url(), 'https://')) {
 ]);
 if ($code !== 200 || empty($res['payment_session_id'])) {
     error_log("Cashfree order failed ({$code}): " . substr($raw, 0, 300));
-    json_out(['error' => 'Could not start the donation. Please try again later.'], 502);
+    json_out(['error' => $bookIds !== '' ? 'Could not start your order. Please try again later.' : 'Could not start the donation. Please try again later.'], 502);
 }
 $setOrder->execute([$orderId, $id]);
 json_out(['gateway' => 'cashfree', 'session' => $res['payment_session_id'], 'amount' => $amount, 'token' => $token]);

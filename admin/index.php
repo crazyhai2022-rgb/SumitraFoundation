@@ -5,6 +5,10 @@ header('X-Robots-Tag: noindex, nofollow');
 
 // field types: text, area, bigarea, image, secret, toggle, select
 const SECTIONS = [
+    'store' => ['Gita Store', [
+        'store_title' => ['Home heading'], 'store_text' => ['Home text', 'area'], 'store_image' => ['Home background image', 'image'],
+        'gita_title' => ['About Gita heading'], 'gita_text' => ['About Gita text', 'bigarea'], 'gita_image' => ['About Gita image', 'image'],
+    ]],
     'general' => ['Site & Contact', [
         'site_name' => ['Foundation name'], 'tagline' => ['Tagline'],
         'site_url' => ['Website address (e.g. https://yourdomain.org)'],
@@ -42,12 +46,13 @@ const SECTIONS = [
         'domain_verification' => ['Domain verification code'], 'graph_version' => ['Graph API version'],
     ]],
     'policies' => ['Policies', [
-        'privacy_policy' => ['Privacy Policy', 'bigarea'], 'terms_policy' => ['Terms & Conditions', 'bigarea'], 'refund_policy' => ['Refund Policy', 'bigarea'],
+        'privacy_policy' => ['Privacy Policy', 'bigarea'], 'terms_policy' => ['Terms & Conditions', 'bigarea'], 'refund_policy' => ['Refund Policy', 'bigarea'], 'delivery_policy' => ['Delivery Policy', 'bigarea'],
     ]],
 ];
 
 // type => [menu label, fields]
 const LISTS = [
+    'book' => ['E-Books', ['title' => 'Book title', 'body' => 'Description', 'image' => 'Cover photo (an uploaded image is shown as the full cover)', 'amount' => 'Price ₹', 'extra' => 'Language / sub-title', 'file' => 'E-book PDF']],
     'program' => ['Our Causes', ['title' => 'Title', 'body' => 'Description', 'image' => 'Image', 'extra' => 'Emoji icon']],
     'sponsor' => ['Sponsor Items', ['title' => 'Item name', 'body' => 'Description', 'image' => 'Image', 'amount' => 'Price ₹', 'extra' => 'Target quantity (0 = no progress bar)']],
     'gallery' => ['Gallery', ['title' => 'Caption', 'image' => 'Image']],
@@ -80,6 +85,27 @@ function upload(string $field, string $back): ?string
     $name = 'uploads/' . bin2hex(random_bytes(12)) . '.' . $types[$info[2]];
     if (!move_uploaded_file($f['tmp_name'], ROOT . '/' . $name)) {
         go($back, 'Image not saved: check the permissions of the uploads folder.', true);
+    }
+    return $name;
+}
+
+/** Saves an uploaded PDF outside the public folders and returns its name. */
+function upload_pdf(string $back): ?string
+{
+    $f = $_FILES['pdf_file'] ?? null;
+    if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || file_get_contents($f['tmp_name'], false, null, 0, 5) !== '%PDF-') {
+        go($back, 'PDF not saved: choose a PDF file within the hosting upload limit (' . ini_get('upload_max_filesize') . ').', true);
+    }
+    $dir = DATA_DIR . '/ebooks';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0750, true);
+    }
+    $name = bin2hex(random_bytes(16)) . '.pdf';
+    if (!move_uploaded_file($f['tmp_name'], "{$dir}/{$name}")) {
+        go($back, 'PDF not saved: check the permissions of the data folder.', true);
     }
     return $name;
 }
@@ -193,13 +219,17 @@ if ($loggedIn && $post) {
             (int) ($_POST['sort'] ?? 0),
             isset($_POST['active']) ? 1 : 0,
         ];
-        if ($type === 'sponsor' && $row[3] < 1) {
+        $pdf = $type === 'book' ? upload_pdf($back) : null;
+        if (in_array($type, ['sponsor', 'book'], true) && $row[3] < 1) {
             go($back, 'Please enter a price.', true);
         }
         if ($id) {
             db()->prepare('UPDATE items SET title=?, body=?, image=?, amount=?, extra=?, sort=?, active=? WHERE id=? AND type=?')->execute([...$row, $id, $type]);
         } else {
             db()->prepare('INSERT INTO items (title, body, image, amount, extra, sort, active, type) VALUES (?,?,?,?,?,?,?,?)')->execute([...$row, $type]);
+        }
+        if ($pdf !== null) {
+            db()->prepare('UPDATE items SET file = ? WHERE id = ? AND type = "book"')->execute([$pdf, $id ?: (int) db()->lastInsertId()]);
         }
         go($back, 'Saved.');
     }
@@ -296,7 +326,10 @@ function item_form(string $type, ?array $item): void
     hidden('item_save', ['type' => $type, 'id' => $item['id'] ?? 0]);
     foreach (LISTS[$type][1] as $col => $label) {
         $v = (string) ($item[$col] ?? '');
-        if ($col === 'image') {
+        if ($col === 'file') {
+            echo '<div class="field"><span>' . e($label) . '</span><p class="small">' . ($v !== '' ? '✅ PDF uploaded' : '⚠️ No PDF yet: customers cannot buy this book until you upload it.')
+                . '</p><input type="file" name="pdf_file" accept="application/pdf"></div>';
+        } elseif ($col === 'image') {
             image_field('image', $label, $v);
         } elseif ($col === 'body') {
             echo '<label>' . e($label) . '<textarea name="body" rows="3">' . e($v) . '</textarea></label>';
@@ -351,7 +384,7 @@ unset($_SESSION['flash']);
   <aside>
     <b><?= e(s('site_name')) ?></b>
     <a href="?">Dashboard</a>
-    <a href="?p=donations">Donations</a>
+    <a href="?p=donations">Orders &amp; Donations</a>
     <a href="?p=messages">Enquiries</a>
     <h4>Settings</h4>
     <?php foreach (SECTIONS as $k => $v): ?><a href="?s=<?= $k ?>"><?= e($v[0]) ?></a><?php endforeach ?>
@@ -400,18 +433,18 @@ unset($_SESSION['flash']);
         <p class="small">This section stays hidden on the website until you add an entry. Add only real, verifiable information.</p>
       <?php endif ?>
       <?php foreach (items($list, false) as $item): ?>
-        <details><summary><?= e($item['title'] ?: '(no title)') ?><?= $item['active'] ? '' : ' — hidden' ?></summary><?php item_form($list, $item); ?></details>
+        <details><summary><?= e($item['title'] ?: '(no title)') ?><?= $item['active'] ? '' : ' — hidden' ?><?= $list === 'book' && $item['file'] === '' ? ' — ⚠️ PDF missing' : '' ?></summary><?php item_form($list, $item); ?></details>
       <?php endforeach ?>
       <details><summary>＋ Add new</summary><?php item_form($list, null); ?></details>
 
     <?php elseif ($page === 'donations'): ?>
-      <h1>Donations</h1>
+      <h1>Orders &amp; Donations</h1>
       <p><a class="btn alt" href="?export=donations">Download CSV</a></p>
       <div class="scroll"><table><tr><th>Date</th><th>Name</th><th>Mobile</th><th>Amount</th><th>Purpose</th><th>Gateway</th><th>Status</th></tr>
       <?php foreach (db()->query('SELECT * FROM donations ORDER BY id DESC LIMIT 300') as $d): ?>
         <tr><td><?= e($d['created_at']) ?></td><td><?= e($d['name']) ?><br><small><?= e($d['email']) ?></small></td><td><?= e($d['phone']) ?></td>
           <td>₹<?= number_format((int) $d['amount']) ?></td><td><?= e($d['purpose']) ?></td><td><?= e($d['gateway']) ?><br><small><?= e($d['order_id']) ?></small></td>
-          <td><?php if ($d['status'] === 'paid'): ?><span class="paid">Paid</span><?php else: ?>
+          <td><?php if ($d['status'] === 'paid'): ?><span class="paid">Paid</span><?php if ($d['books'] !== ''): ?><br><a href="<?= e(site_url('thank-you.php?t=' . $d['token'])) ?>" target="_blank">Download page</a><?php endif ?><?php else: ?>
             <form method="post"><?php hidden('recheck', ['token' => $d['token']]); ?>Not paid <button class="btn alt tiny">Re-check</button></form><?php endif ?></td></tr>
       <?php endforeach ?></table></div>
 
@@ -444,11 +477,12 @@ unset($_SESSION['flash']);
       <div class="stats">
         <div class="box"><b>₹<?= number_format((int) $paid['t']) ?></b>Total received</div>
         <div class="box"><b>₹<?= number_format((int) $today->fetchColumn()) ?></b>Today</div>
-        <div class="box"><b><?= (int) $paid['c'] ?></b>Paid donations</div>
+        <div class="box"><b><?= (int) $paid['c'] ?></b>Paid orders</div>
         <div class="box"><b><?= (int) $msgs ?></b>Enquiries</div>
       </div>
       <div class="box">
         <h2>Setup checklist</h2>
+        <p><?= array_filter(books(), fn($b) => $b['file'] === '') ? '⬜' : '✅' ?> <a href="?l=book">E-book PDF files uploaded</a></p>
         <p><?= gateways() ? '✅' : '⬜' ?> <a href="?s=payments">Payment gateway (Razorpay / Cashfree)</a></p>
         <p><?= s('pixel_id') !== '' ? '✅' : '⬜' ?> <a href="?s=meta">Meta Pixel ID</a></p>
         <p><?= s('capi_token') !== '' ? '✅' : '⬜' ?> <a href="?s=meta">Conversions API token</a></p>
