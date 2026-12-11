@@ -71,6 +71,9 @@ function db(): PDO
     if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v3"')->fetch()) {
         upgrade_v3($pdo);
     }
+    if (!$pdo->query('SELECT 1 FROM settings WHERE k = "_v4"')->fetch()) {
+        upgrade_v4($pdo);
+    }
     return $pdo;
 }
 
@@ -102,6 +105,16 @@ function upgrade_v3(PDO $pdo): void
         $st->execute([$photos[$i], "assets/items/{$name}.svg"]);
     }
     $pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v3", "1")');
+}
+
+/** Adds the contact email to a site whose settings or policies were already saved without it. */
+function upgrade_v4(PDO $pdo): void
+{
+    $pdo->exec('DELETE FROM settings WHERE k = "email" AND v = ""');
+    $st = $pdo->prepare('UPDATE settings SET v = REPLACE(v, "Phone: {phone}", ?)
+        WHERE k IN ("privacy_policy", "terms_policy", "refund_policy") AND v NOT LIKE "%{email}%"');
+    $st->execute(["Phone: {phone}\nEmail: {email}"]);
+    $pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v4", "1")');
 }
 
 function settings(bool $reload = false): array

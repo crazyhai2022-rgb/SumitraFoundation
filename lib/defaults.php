@@ -11,7 +11,7 @@ function default_settings(): array
         'logo' => 'assets/logo-mark.png',
         'logo_full' => 'assets/logo.png',
         'phone' => '+91 6371490862',
-        'email' => '',
+        'email' => 'info@sumitrafoundation.online',
         'address' => 'Jajpur, Odisha, India',
         'facebook' => '',
         'instagram' => '',
@@ -130,6 +130,7 @@ You may ask us to see, correct or delete your information, subject to legal reco
 ## Contact
 {name}, {address}
 Phone: {phone}
+Email: {email}
 TXT;
 }
 
@@ -158,6 +159,7 @@ These terms are governed by the laws of India, with jurisdiction in Odisha.
 ## Contact
 {name}, {address}
 Phone: {phone}
+Email: {email}
 TXT;
 }
 
@@ -178,6 +180,7 @@ If a payment failed but money was deducted, your bank or payment gateway normall
 
 ## Contact
 Phone: {phone}
+Email: {email}
 {address}
 TXT;
 }
