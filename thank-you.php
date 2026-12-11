@@ -16,7 +16,7 @@ page_head('Thank You');
   <p class="no-print"><button class="btn alt" onclick="window.print()">Print</button> <a class="btn" href="<?= e(url('index.php')) ?>">Back to Home</a></p>
   <script>window.SF_PURCHASE = <?= json_encode(['id' => 'don_' . $d['token'], 'value' => (int) $d['amount'], 'name' => $d['purpose'] ?: 'Donation'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <?php elseif ($d): ?>
-  <h1>Payment not confirmed yet</h1>
+  <h1>Donation not confirmed yet</h1>
   <p>If money was deducted, it can take a few minutes to confirm. Please refresh this page, or contact us on <?= e(s('phone')) ?>.</p>
   <p><a class="btn" href="">Refresh</a> <a class="btn alt" href="<?= e(url('donate.php')) ?>">Try Again</a></p>
 <?php else: ?>

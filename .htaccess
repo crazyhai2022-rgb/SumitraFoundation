@@ -7,6 +7,7 @@ ErrorDocument 404 /index.php
     RewriteRule (^|/)\.(?!well-known) - [F,L]
     RewriteRule ^(data|lib)(/|$) - [F,L]
     RewriteRule ^(README\.md|router\.php)$ - [F,L]
+    RewriteRule \.zip$ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>

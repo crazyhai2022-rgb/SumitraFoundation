@@ -168,14 +168,14 @@ function checkout_form(int $amount, ?array $item, int $qty): void
     <?php if (count($gw) > 1): ?>
       <div class="gateways">
         <?php $first = true; foreach ($gw as $k => $label): ?>
-          <label><input type="radio" name="gateway" value="<?= $k ?>"<?= $first ? ' checked' : '' ?>> Pay with <?= $label ?></label>
+          <label><input type="radio" name="gateway" value="<?= $k ?>"<?= $first ? ' checked' : '' ?>> Donate with <?= $label ?></label>
         <?php $first = false; endforeach ?>
       </div>
     <?php elseif ($gw): ?>
       <input type="hidden" name="gateway" value="<?= array_key_first($gw) ?>">
     <?php endif ?>
     <p class="form-msg" role="alert"></p>
-    <button class="btn block big grad" type="submit">PAY ₹<?= number_format($amount) ?></button>
+    <button class="btn block big grad" type="submit">DONATE ₹<?= number_format($amount) ?> ❤️</button>
     <p class="muted small center">🔒 Secure checkout • UPI, Card, NetBanking, Wallet</p>
     <p class="center"><a class="link" href="<?= e(url('donate.php')) ?>">← Change amount</a></p>
   </form>

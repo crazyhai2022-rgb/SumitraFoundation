@@ -41,7 +41,7 @@
       const el = document.createElement('script');
       el.src = src;
       el.onload = ok;
-      el.onerror = () => fail(new Error('Could not load the payment window. Check your internet.'));
+      el.onerror = () => fail(new Error('Could not load the donation window. Check your internet.'));
       document.head.appendChild(el);
     });
 
@@ -78,11 +78,11 @@
       ev.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (!data.name.trim() || data.phone.replace(/\D/g, '').length < 10) return say(form, 'Please enter your name and mobile number.');
-      if (form.dataset.live !== '1') return say(form, 'Online payment is not active yet. Please try again soon.');
+      if (form.dataset.live !== '1') return say(form, 'Online donation is not active yet. Please try again soon.');
 
       const button = $('[type=submit]', form);
       button.disabled = true;
-      say(form, 'Opening secure payment…', true);
+      say(form, 'Opening secure checkout…', true);
       try {
         const order = await post('order.php', data);
         track('InitiateCheckout', { value: order.amount, currency: 'INR' });
@@ -99,7 +99,7 @@
             prefill: order.prefill,
             theme: { color: '#f7922a' },
             handler: async (res) => {
-              say(form, 'Confirming your payment…', true);
+              say(form, 'Confirming your donation…', true);
               try {
                 location.href = (await post('verify.php', res)).thank_you;
               } catch {

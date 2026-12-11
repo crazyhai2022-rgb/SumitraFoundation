@@ -13,7 +13,7 @@ if (!$d || $d['gateway'] !== 'razorpay') {
 }
 $expected = hash_hmac('sha256', $d['order_id'] . '|' . $paymentId, s('razorpay_secret'));
 if (!hash_equals($expected, clean($in['razorpay_signature'] ?? '', 200))) {
-    json_out(['error' => 'Payment could not be verified'], 400);
+    json_out(['error' => 'Donation could not be verified'], 400);
 }
 refresh_donation($d);
 json_out(['ok' => true, 'thank_you' => site_url('thank-you.php?t=' . $d['token'])]);

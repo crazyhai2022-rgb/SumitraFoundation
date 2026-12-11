@@ -23,7 +23,7 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     json_out(['error' => 'Please enter a valid email or leave it empty.'], 422);
 }
 if (!isset(gateways()[$gateway])) {
-    json_out(['error' => 'This payment option is not available.'], 422);
+    json_out(['error' => 'This donation option is not available.'], 422);
 }
 
 // For sponsored items the price always comes from the server, never from the browser.
@@ -71,7 +71,7 @@ if ($gateway === 'razorpay') {
     ]);
     if ($code !== 200 || empty($res['id'])) {
         error_log("Razorpay order failed ({$code}): " . substr($raw, 0, 300));
-        json_out(['error' => 'Could not start the payment. Please try again later.'], 502);
+        json_out(['error' => 'Could not start the donation. Please try again later.'], 502);
     }
     $setOrder->execute([$res['id'], $id]);
     json_out([
@@ -98,7 +98,7 @@ if (str_starts_with(site_url(), 'https://')) {
 ]);
 if ($code !== 200 || empty($res['payment_session_id'])) {
     error_log("Cashfree order failed ({$code}): " . substr($raw, 0, 300));
-    json_out(['error' => 'Could not start the payment. Please try again later.'], 502);
+    json_out(['error' => 'Could not start the donation. Please try again later.'], 502);
 }
 $setOrder->execute([$orderId, $id]);
 json_out(['gateway' => 'cashfree', 'session' => $res['payment_session_id'], 'amount' => $amount, 'token' => $token]);
