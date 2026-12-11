@@ -11,7 +11,7 @@ const SECTIONS = [
         'logo' => ['Header logo', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
         'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
-        'contact_on' => ['Show Contact page, contact form and volunteer strip', 'toggle'],
+        'contact_on' => ['Show Contact in top menu, contact form and volunteer strip', 'toggle'],
         'seo_title' => ['Google title'], 'seo_description' => ['Google description', 'area'],
     ]],
     'content' => ['Page Text & Images', [

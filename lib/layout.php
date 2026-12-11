@@ -105,6 +105,7 @@ function page_foot(): void
       <a href="<?= e(url('policy.php?p=privacy')) ?>">Privacy Policy</a>
       <a href="<?= e(url('policy.php?p=terms')) ?>">Terms &amp; Conditions</a>
       <a href="<?= e(url('policy.php?p=refund')) ?>">Refund Policy</a>
+      <a href="<?= e(url('contact.php')) ?>">Contact Us</a>
     </div>
   </div>
   <div class="wrap copyright">© <?= date('Y') ?> <?= e(s('site_name')) ?>. All rights reserved.</div>
