@@ -9,6 +9,7 @@ function default_settings(): array
         'tagline' => 'Educate • Empower • Elevate',
         'site_url' => '',
         'logo' => 'assets/logo-mark.png',
+        'favicon' => 'assets/favicon.png',
         'logo_full' => 'assets/logo.png',
         'phone' => '+91 6371490862',
         'email' => 'info@sumitrafoundation.online',

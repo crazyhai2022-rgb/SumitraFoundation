@@ -159,3 +159,4 @@ p.eyebrow{margin:0 0 6px}
   .donate,.contact-form{padding:20px}
 }
 @media print{.header,.footer,.topbar,.no-print{display:none}}
+.page-photo{display:block;width:100%;border-radius:14px;margin-bottom:20px}

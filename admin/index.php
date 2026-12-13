@@ -5,6 +5,10 @@ header('X-Robots-Tag: noindex, nofollow');
 
 // field types: text, area, bigarea, image, secret, toggle, select
 const SECTIONS = [
+    'logo' => ['Logo', [
+        'logo' => ['Header logo (top of website)', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
+        'favicon' => ['Browser tab icon (small square)', 'image'],
+    ]],
     'store' => ['Gita Store', [
         'store_title' => ['Home heading'], 'store_text' => ['Home text', 'area'], 'store_image' => ['Home background image', 'image'],
         'gita_title' => ['About Gita heading'], 'gita_text' => ['About Gita text', 'bigarea'], 'gita_image' => ['About Gita image', 'image'],
@@ -12,7 +16,6 @@ const SECTIONS = [
     'general' => ['Site & Contact', [
         'site_name' => ['Foundation name'], 'tagline' => ['Tagline'],
         'site_url' => ['Website address (e.g. https://yourdomain.org)'],
-        'logo' => ['Header logo', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
         'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'], 'owner_name' => ['Business owner name'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
         'contact_on' => ['Show Contact in top menu, contact form and volunteer strip', 'toggle'],
@@ -51,8 +54,10 @@ const SECTIONS = [
 ];
 
 // type => [menu label, fields]
+const PAGE_PLACES = ['footer' => 'Footer', 'menu' => 'Top menu', 'both' => 'Top menu and footer', 'none' => 'No link (direct address only)'];
 const LISTS = [
-    'book' => ['E-Books', ['title' => 'Book title', 'body' => 'Description', 'image' => 'Cover photo (an uploaded image is shown as the full cover)', 'amount' => 'Price ₹', 'extra' => 'Language / sub-title', 'file' => 'E-book PDF']],
+    'book' => ['Products (E-Books)', ['title' => 'Product name (book title)', 'body' => 'Description', 'image' => 'Cover photo (an uploaded image is shown as the full cover)', 'amount' => 'Price ₹', 'extra' => 'Language / sub-title', 'file' => 'E-book PDF']],
+    'page' => ['Pages', ['title' => 'Page name', 'body' => 'Page content (## heading, - list, blank line = new paragraph)', 'image' => 'Top photo (optional)', 'extra' => 'Where to show the link']],
     'program' => ['Our Causes', ['title' => 'Title', 'body' => 'Description', 'image' => 'Image', 'extra' => 'Emoji icon']],
     'sponsor' => ['Sponsor Items', ['title' => 'Item name', 'body' => 'Description', 'image' => 'Image', 'amount' => 'Price ₹', 'extra' => 'Target quantity (0 = no progress bar)']],
     'gallery' => ['Gallery', ['title' => 'Caption', 'image' => 'Image']],
@@ -212,7 +217,7 @@ if ($loggedIn && $post) {
         }
         $row = [
             clean($_POST['title'] ?? '', 200),
-            clean($_POST['body'] ?? '', 2000),
+            clean($_POST['body'] ?? '', $type === 'page' ? 30000 : 2000),
             upload('image_file', $back) ?? clean($_POST['image'] ?? '', 500),
             max(0, (int) ($_POST['amount'] ?? 0)),
             clean($_POST['extra'] ?? '', 100),
@@ -220,6 +225,9 @@ if ($loggedIn && $post) {
             isset($_POST['active']) ? 1 : 0,
         ];
         $pdf = $type === 'book' ? upload_pdf($back) : null;
+        if (in_array($type, ['book', 'page'], true) && $row[0] === '') {
+            go($back, 'Please enter a name.', true);
+        }
         if (in_array($type, ['sponsor', 'book'], true) && $row[3] < 1) {
             go($back, 'Please enter a price.', true);
         }
@@ -331,8 +339,14 @@ function item_form(string $type, ?array $item): void
                 . '</p><input type="file" name="pdf_file" accept="application/pdf"></div>';
         } elseif ($col === 'image') {
             image_field('image', $label, $v);
+        } elseif ($col === 'extra' && $type === 'page') {
+            echo '<label>' . e($label) . '<select name="extra">';
+            foreach (PAGE_PLACES as $k => $t) {
+                echo '<option value="' . $k . '"' . ($k === ($v ?: 'footer') ? ' selected' : '') . '>' . e($t) . '</option>';
+            }
+            echo '</select></label>';
         } elseif ($col === 'body') {
-            echo '<label>' . e($label) . '<textarea name="body" rows="3">' . e($v) . '</textarea></label>';
+            echo '<label>' . e($label) . '<textarea name="body" rows="' . ($type === 'page' ? 14 : 3) . '">' . e($v) . '</textarea></label>';
         } else {
             echo '<label>' . e($label) . '<input name="' . $col . '" value="' . e($v) . '"' . ($col === 'amount' ? ' type="number" min="1"' : '') . '></label>';
         }
@@ -360,7 +374,7 @@ unset($_SESSION['flash']);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin | <?= e(s('site_name')) ?></title>
-<link rel="icon" href="<?= e(url('assets/favicon.png')) ?>">
+<link rel="icon" href="<?= e(img(s('favicon'))) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/admin.css')) ?>">
 </head>
 <body class="<?= $loggedIn ? 'in' : 'out' ?>">
@@ -432,10 +446,11 @@ unset($_SESSION['flash']);
       <?php if (in_array($list, ['stat', 'trust', 'testimonial'], true)): ?>
         <p class="small">This section stays hidden on the website until you add an entry. Add only real, verifiable information.</p>
       <?php endif ?>
+      <details><summary>＋ Add new<?= $list === 'book' ? ' product' : ($list === 'page' ? ' page' : '') ?></summary><?php item_form($list, null); ?></details>
       <?php foreach (items($list, false) as $item): ?>
+        <?php if ($list === 'page' && $item['active']): ?><p class="small"><a href="<?= e(url('page.php?id=' . (int) $item['id'])) ?>" target="_blank">View “<?= e($item['title']) ?>” ↗</a></p><?php endif ?>
         <details><summary><?= e($item['title'] ?: '(no title)') ?><?= $item['active'] ? '' : ' — hidden' ?><?= $list === 'book' && $item['file'] === '' ? ' — ⚠️ PDF missing' : '' ?></summary><?php item_form($list, $item); ?></details>
       <?php endforeach ?>
-      <details><summary>＋ Add new</summary><?php item_form($list, null); ?></details>
 
     <?php elseif ($page === 'donations'): ?>
       <h1>Orders &amp; Donations</h1>
@@ -479,6 +494,13 @@ unset($_SESSION['flash']);
         <div class="box"><b>₹<?= number_format((int) $today->fetchColumn()) ?></b>Today</div>
         <div class="box"><b><?= (int) $paid['c'] ?></b>Paid orders</div>
         <div class="box"><b><?= (int) $msgs ?></b>Enquiries</div>
+      </div>
+      <div class="box quick">
+        <h2>Edit website</h2>
+        <a class="btn" href="?s=logo">Change logo</a>
+        <a class="btn" href="?l=book">Add / edit products</a>
+        <a class="btn" href="?l=page">Add / edit pages</a>
+        <a class="btn" href="?s=policies">Edit policies</a>
       </div>
       <div class="box">
         <h2>Setup checklist</h2>

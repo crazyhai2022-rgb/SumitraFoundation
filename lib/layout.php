@@ -9,6 +9,11 @@ function page_head(string $title = '', string $active = ''): void
     if (s('contact_on') !== '1') {
         unset($nav['contact.php']);
     }
+    foreach (items('page') as $pg) {
+        if (in_array($pg['extra'], ['menu', 'both'], true)) {
+            $nav['page.php?id=' . (int) $pg['id']] = $pg['title'];
+        }
+    }
     ?>
 <!doctype html>
 <html lang="en">
@@ -23,7 +28,7 @@ function page_head(string $title = '', string $active = ''): void
 <?php if (s('domain_verification') !== ''): ?>
 <meta name="facebook-domain-verification" content="<?= e(s('domain_verification')) ?>">
 <?php endif ?>
-<link rel="icon" href="<?= e(url('assets/favicon.png')) ?>">
+<link rel="icon" href="<?= e(img(s('favicon'))) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=<?= filemtime(ROOT . '/assets/style.css') ?>">
 <script>
 window.SF = <?= json_encode([
@@ -62,7 +67,7 @@ fbq('track', 'PageView', {}, {eventID: SF.pageEventId});
     <button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
     <nav class="nav">
       <?php foreach ($nav as $href => $label): ?>
-        <a href="<?= e(url($href)) ?>"<?= $active === $href ? ' class="on"' : '' ?>><?= $label ?></a>
+        <a href="<?= e(url($href)) ?>"<?= $active === $href ? ' class="on"' : '' ?>><?= e($label) ?></a>
       <?php endforeach ?>
       <a class="cart-link" href="<?= e(url('cart.php')) ?>">🛒 Cart <b data-cart-count>0</b></a>
       <a class="btn" href="<?= e(url('books.php')) ?>">Shop E-Books</a>
@@ -110,6 +115,9 @@ function page_foot(): void
       <a href="<?= e(url('policy.php?p=refund')) ?>">Refund Policy</a>
       <a href="<?= e(url('policy.php?p=delivery')) ?>">Delivery Policy</a>
       <a href="<?= e(url('contact.php')) ?>">Contact Us</a>
+      <?php foreach (items('page') as $pg): if (in_array($pg['extra'], ['footer', 'both'], true)): ?>
+        <a href="<?= e(url('page.php?id=' . (int) $pg['id'])) ?>"><?= e($pg['title']) ?></a>
+      <?php endif; endforeach ?>
     </div>
   </div>
   <div class="wrap copyright">© <?= date('Y') ?> <?= e(s('site_name')) ?>. All rights reserved.</div>
