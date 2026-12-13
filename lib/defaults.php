@@ -20,6 +20,7 @@ function default_settings(): array
         'youtube' => '',
         'contact_on' => '0',
         'ngo_on' => '0',
+        'admin_theme' => 'indigo',
         'gita_on' => '1',
         'shop_title' => 'Choose Your Gita',
         'cover_label' => 'श्रीमद्भगवद्गीता',

@@ -5,6 +5,7 @@ header('X-Robots-Tag: noindex, nofollow');
 
 // field types: text, area, bigarea, image, secret, toggle, select, heading (starts a new card)
 const ASK = ['off' => 'Do not ask', 'optional' => 'Ask (optional)', 'required' => 'Ask (compulsory)'];
+const THEMES = ['indigo' => 'Indigo (blue-purple)', 'purple' => 'Purple', 'blue' => 'Blue', 'rose' => 'Pink', 'orange' => 'Orange', 'black' => 'Black'];
 const SECTIONS = [
     'general' => ['General & Branding', [
         '_b' => ['Logo & name', 'heading'],
@@ -14,6 +15,8 @@ const SECTIONS = [
         '_c' => ['Business details', 'heading'],
         'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'], 'owner_name' => ['Business owner name'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
+        '_t' => ['Admin panel look', 'heading'],
+        'admin_theme' => ['Admin colour', 'select', THEMES],
         '_g' => ['Website settings', 'heading'],
         'site_url' => ['Website address (e.g. https://yourdomain.com)'],
         'seo_title' => ['Google title'], 'seo_description' => ['Google description', 'area'],
@@ -561,7 +564,7 @@ $menu['Account'] = [['p=account', 'Login & Password', 'lock']];
 <link rel="icon" href="<?= e(img(s('favicon'))) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/admin.css')) ?>?v=<?= filemtime(ROOT . '/assets/admin.css') ?>">
 </head>
-<body class="<?= $loggedIn ? 'in' : 'out' ?>">
+<body class="<?= $loggedIn ? 'in' : 'out' ?> t-<?= isset(THEMES[s('admin_theme')]) ? s('admin_theme') : 'indigo' ?>">
 <?php if (!$loggedIn): ?>
   <form method="post" class="box login">
     <img src="<?= e(img(s('logo'))) ?>" alt="">
@@ -732,7 +735,7 @@ $menu['Account'] = [['p=account', 'Login & Password', 'lock']];
       <h1>Dashboard</h1>
       <?php foreach ($cards as $title => $row): ?>
         <h3 class="cap"><?= e($title) ?></h3>
-        <div class="stats">
+        <div class="stats<?= $title === 'Money received' ? ' money' : '' ?>">
           <?php foreach ($row as [$label, $value, $note]): ?><div class="box"><span><?= e($label) ?></span><b><?= e((string) $value) ?></b><small><?= e((string) $note) ?></small></div><?php endforeach ?>
         </div>
       <?php endforeach ?>
