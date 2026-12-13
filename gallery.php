@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+ngo_only();
 page_head('Gallery', 'gallery.php');
 ?>
 <div class="banner"><div class="wrap"><h1>Gallery</h1></div></div>

@@ -85,6 +85,12 @@
       list.append(row);
     });
     const total = picked.reduce((n, b) => n + b.price, 0).toLocaleString('en-IN');
+    $$('[data-for]', cartBox).forEach((label) => {
+      const ids = label.dataset.for ? label.dataset.for.split(',').map(Number) : [];
+      const needed = !ids.length || picked.some((b) => ids.includes(b.id));
+      label.hidden = !needed;
+      $('input', label).disabled = !needed;
+    });
     $('[data-cart-total]').textContent = `₹${total}`;
     $('[type=submit]', cartBox).textContent = `BUY NOW ₹${total}`;
   };
@@ -141,6 +147,8 @@
       const shop = form.classList.contains('checkout-form');
       if (shop && !/^\S+@\S+\.\S+$/.test(data.email)) return say(form, 'Please enter your email.');
       if (form.dataset.live !== '1') return say(form, `Online ${shop ? 'ordering' : 'donation'} is not active yet. Please try again soon.`);
+      const empty = $$('input[required]', form).find((i) => !i.disabled && !i.value.trim());
+      if (empty) return say(form, `Please fill: ${empty.parentElement.textContent.trim()}`);
       if (shop) data.books = readCart();
 
       const button = $('[type=submit]', form);

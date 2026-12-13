@@ -15,8 +15,8 @@ if (!$book): ?>
     <span class="eyebrow"><?= e($book['extra']) ?></span>
     <h1><?= e($book['title']) ?></h1>
     <p><?= e($book['body']) ?></p>
-    <p class="price">₹<?= number_format($price) ?></p>
-    <ul><li>E-book in PDF format</li><li>Download after payment is confirmed</li><li>Read on phone, tablet or computer</li></ul>
+    <p class="price"><?= price_html($book) ?></p>
+    <ul><li><?= e(product_kind($book)) ?></li><li>Download after payment is confirmed</li><li>Read on phone, tablet or computer</li></ul>
     <p><button class="btn big grad" type="button" data-buy="<?= (int) $book['id'] ?>" data-price="<?= $price ?>">Buy Now</button>
       <button class="btn big alt" type="button" data-add="<?= (int) $book['id'] ?>" data-price="<?= $price ?>">Add to Cart</button></p>
   </div>

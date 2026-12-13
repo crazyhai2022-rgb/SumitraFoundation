@@ -14,22 +14,25 @@ $chapters = require __DIR__ . '/lib/chapters.php';
     <h1><?= e(s('store_title')) ?></h1>
     <p><?= e(s('store_text')) ?></p>
     <a class="btn big grad" href="#books">Shop E-Books</a>
-    <a class="btn big ghost" href="<?= e(url('gita.php')) ?>">Explore The Gita</a>
+    <?php if (s('gita_on') === '1'): ?><a class="btn big ghost" href="<?= e(url('gita.php')) ?>">Explore The Gita</a><?php endif ?>
   </div>
 </section>
 
+<?php if (s('gita_on') === '1'): ?>
 <section class="shloka"><div class="wrap">
   <p lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।<br>मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥</p>
   <small>You have a right to your work, never to its fruits. — Bhagavad Gita 2.47</small>
 </div></section>
+<?php endif ?>
 
 <section class="section" id="books"><div class="wrap">
   <p class="eyebrow center">Our E-Books</p>
-  <h2 class="title">Choose Your Gita</h2>
-  <p class="sub">Instant PDF download after purchase</p>
+  <h2 class="title"><?= e(s('shop_title')) ?></h2>
+  <p class="sub">Instant download after purchase</p>
   <?php book_grid(books()); ?>
 </div></section>
 
+<?php if (s('gita_on') === '1'): ?>
 <section class="section soft"><div class="wrap split">
   <img class="portrait" loading="lazy" src="<?= e(img(s('gita_image'))) ?>" alt="Shri Krishna with flute">
   <div>
@@ -57,8 +60,12 @@ $chapters = require __DIR__ . '/lib/chapters.php';
   </div>
 </div></section>
 
+<?php endif ?>
+
+<?php if (s('ngo_on') === '1'): ?>
 <section class="cta"><div class="wrap">
   <div><h2>Seva With <?= e(s('site_name')) ?></h2><p>Support education and food for people in need.</p></div>
   <a class="btn big light" href="<?= e(url('foundation.php')) ?>">See Our Work</a>
 </div></section>
+<?php endif ?>
 <?php page_foot();

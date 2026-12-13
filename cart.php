@@ -4,6 +4,7 @@ require __DIR__ . '/lib/layout.php';
 page_head('Your Cart');
 $gw = gateways();
 $catalogue = array_map(fn($b) => ['id' => (int) $b['id'], 'title' => $b['title'], 'price' => (int) $b['amount']], books());
+$fields = checkout_fields(books());
 ?>
 <div class="banner"><div class="wrap"><h1>Your Cart</h1></div></div>
 <script>window.SF_BOOKS = <?= json_encode($catalogue, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
@@ -19,6 +20,9 @@ $catalogue = array_map(fn($b) => ['id' => (int) $b['id'], 'title' => $b['title']
       <label>Full name <input name="name" required maxlength="80" autocomplete="name"></label>
       <label>Email <input name="email" type="email" required maxlength="120" autocomplete="email"></label>
       <label>Mobile number <input name="phone" type="tel" required maxlength="15" autocomplete="tel"></label>
+      <?php foreach ($fields as $key => $f): ?>
+        <label data-for="<?= e(implode(',', $f['for'])) ?>"><?= e($f['label']) ?><?= $f['required'] ? '' : ' (optional)' ?> <input name="<?= e($key) ?>" maxlength="300"<?= $f['required'] ? ' required' : '' ?>></label>
+      <?php endforeach ?>
       <?php if (count($gw) > 1): ?>
         <div class="gateways">
           <?php $first = true; foreach ($gw as $k => $label): ?>

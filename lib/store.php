@@ -18,6 +18,116 @@ function ebook_path(string $file): string
     return DATA_DIR . '/ebooks/' . basename($file);
 }
 
+/** File types that can be sold, with the type sent to the browser on download. */
+const DIGITAL_TYPES = [
+    'pdf' => 'application/pdf', 'zip' => 'application/zip', 'epub' => 'application/epub+zip',
+    'mp3' => 'audio/mpeg', 'mp4' => 'video/mp4',
+];
+
+/** A product can be sold once it has an uploaded file or a download link. */
+function product_ready(array $b): bool
+{
+    return ($b['file'] !== '' && is_file(ebook_path($b['file']))) || ($b['link'] ?? '') !== '';
+}
+
+function product_kind(array $b): string
+{
+    return str_ends_with($b['file'], '.pdf') ? 'E-Book (PDF)' : 'Digital download';
+}
+
+/** Price with the struck-out MRP when the product is discounted. */
+function price_html(array $b): string
+{
+    $price = (int) $b['amount'];
+    $mrp = (int) ($b['mrp'] ?? 0);
+    $html = '₹' . number_format($price);
+    if ($mrp > $price) {
+        $html .= ' <del>₹' . number_format($mrp) . '</del> <em class="off">' . (int) round(($mrp - $price) * 100 / $mrp) . '% off</em>';
+    }
+    return $html;
+}
+
+/** One question per line; a trailing * makes it compulsory. */
+function question_lines(string $text): array
+{
+    $out = [];
+    foreach (preg_split('/\R/', $text) as $line) {
+        $line = trim($line);
+        $required = str_ends_with($line, '*');
+        $label = mb_substr(trim(rtrim($line, '*')), 0, 80);
+        if ($label !== '') {
+            $out[$label] = $required;
+        }
+    }
+    return $out;
+}
+
+/**
+ * Extra checkout fields for these products. "for" lists the product ids that need a field
+ * (empty = every order).
+ * @return array<string,array{label:string,required:bool,for:int[]}> keyed by form field name
+ */
+function checkout_fields(array $products): array
+{
+    $fields = [];
+    $add = function (string $label, bool $required, int $for) use (&$fields) {
+        $key = 'q_' . substr(md5($label), 0, 10);
+        $old = $fields[$key] ?? null;
+        $ids = $for === 0 || ($old && !$old['for']) ? [] : [...($old['for'] ?? []), $for];
+        $fields[$key] = ['label' => $label, 'required' => $required || ($old['required'] ?? false), 'for' => $ids];
+    };
+    foreach (['ask_address' => 'Address', 'ask_city' => 'City', 'ask_state' => 'State', 'ask_pincode' => 'PIN code'] as $k => $label) {
+        if (in_array(s($k), ['optional', 'required'], true)) {
+            $add($label, s($k) === 'required', 0);
+        }
+    }
+    foreach (question_lines(s('ask_custom')) as $label => $required) {
+        $add((string) $label, $required, 0);
+    }
+    foreach ($products as $p) {
+        foreach (question_lines($p['ask'] ?? '') as $label => $required) {
+            $add((string) $label, $required, (int) $p['id']);
+        }
+    }
+    return $fields;
+}
+
+/** Product extras, buyer answers and the visitor counter. */
+function upgrade_v7(PDO $pdo): void
+{
+    $pdo->beginTransaction();
+    if ($pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("_v7", "1")')) {
+        $pdo->exec('ALTER TABLE items ADD COLUMN mrp INTEGER NOT NULL DEFAULT 0');
+        $pdo->exec('ALTER TABLE items ADD COLUMN ask TEXT NOT NULL DEFAULT ""');
+        $pdo->exec('ALTER TABLE items ADD COLUMN link TEXT NOT NULL DEFAULT ""');
+        $pdo->exec('ALTER TABLE donations ADD COLUMN details TEXT NOT NULL DEFAULT ""');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, visitor TEXT NOT NULL,
+            views INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, visitor))');
+        $pdo->exec('INSERT OR IGNORE INTO settings (k, v) VALUES ("visit_salt", "' . bin2hex(random_bytes(16)) . '")');
+    }
+    $pdo->commit();
+}
+
+/** Counts a page view without storing the visitor's address. Bots and the admin are not counted. */
+function count_visit(): void
+{
+    $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    if (isset($_SESSION['admin']) || $agent === '' || preg_match('/bot|crawl|spider|slurp|preview|curl|wget|facebookexternalhit/i', $agent)) {
+        return;
+    }
+    db()->prepare('INSERT INTO visits (day, visitor) VALUES (?, ?) ON CONFLICT(day, visitor) DO UPDATE SET views = views + 1')
+        ->execute([date('Y-m-d'), substr(hash('sha256', s('visit_salt') . client_ip() . $agent), 0, 24)]);
+}
+
+/** Charity pages exist only while that section is switched on. */
+function ngo_only(): void
+{
+    if (s('ngo_on') !== '1') {
+        header('Location: ' . url());
+        exit;
+    }
+}
+
 /** A stock photo gets the title printed on it; an uploaded cover is shown as it is. */
 function book_cover(array $b, int $width = 500): string
 {
@@ -25,7 +135,7 @@ function book_cover(array $b, int $width = 500): string
         return '<div class="cover own"><img loading="lazy" src="' . e(img($b['image'])) . '" alt="' . e($b['title']) . '"></div>';
     }
     return '<div class="cover" style="background-image:url(\'' . e(img($b['image'], $width)) . '\')" role="img" aria-label="' . e($b['title']) . '">'
-        . '<span class="cover-top">श्रीमद्भगवद्गीता</span><span class="cover-title">' . e($b['title']) . '</span>'
+        . '<span class="cover-top">' . e(s('cover_label')) . '</span><span class="cover-title">' . e($b['title']) . '</span>'
         . '<span class="cover-sub">' . e($b['extra']) . '</span><span class="cover-pub">' . e(s('site_name')) . '</span></div>';
 }
 

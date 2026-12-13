@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+ngo_only();
 
 $item = null;
 foreach (items('sponsor') as $i) {

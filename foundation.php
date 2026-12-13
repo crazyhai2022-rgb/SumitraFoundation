@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/layout.php';
+ngo_only();
 page_head('Foundation Work', 'foundation.php');
 ?>
 <section class="hero" style="background-image:linear-gradient(rgba(11,22,48,.78),rgba(11,22,48,.62)),url('<?= e(img(s('hero_image'), 1800)) ?>')">

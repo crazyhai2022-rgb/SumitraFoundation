@@ -31,6 +31,10 @@ $itemId = (int) ($in['item_id'] ?? 0);
 $qty = 1;
 $purpose = '';
 $bookIds = '';
+$details = '';
+if ((empty($in['books']) || !is_array($in['books'])) && s('ngo_on') !== '1') {
+    json_out(['error' => 'Your cart is empty. Please add a product again.'], 422);
+}
 if (!empty($in['books']) && is_array($in['books'])) {
     $cart = books_by_ids(array_slice($in['books'], 0, 30));
     if (!$cart) {
@@ -40,14 +44,25 @@ if (!empty($in['books']) && is_array($in['books'])) {
         json_out(['error' => 'Please enter your email for the e-book order.'], 422);
     }
     foreach ($cart as $b) {
-        if ($b['file'] === '' || !is_file(ebook_path($b['file']))) {
+        if (!product_ready($b)) {
             json_out(['error' => '"' . $b['title'] . '" is not ready for download yet. Please remove it from your cart.'], 422);
         }
     }
+    $answers = [];
+    foreach (checkout_fields($cart) as $key => $f) {
+        $value = clean($in[$key] ?? '', 300);
+        if ($value === '' && $f['required']) {
+            json_out(['error' => 'Please fill: ' . $f['label']], 422);
+        }
+        if ($value !== '') {
+            $answers[$f['label']] = $value;
+        }
+    }
+    $details = $answers ? json_encode($answers, JSON_UNESCAPED_UNICODE) : '';
     $itemId = 0;
     $bookIds = implode(',', array_column($cart, 'id'));
     $amount = (int) array_sum(array_column($cart, 'amount'));
-    $purpose = mb_substr('E-book: ' . implode(', ', array_column($cart, 'title')), 0, 250);
+    $purpose = mb_substr('Order: ' . implode(', ', array_column($cart, 'title')), 0, 250);
 } elseif ($itemId) {
     $item = null;
     foreach (items('sponsor') as $i) {
@@ -77,7 +92,7 @@ db()->prepare('INSERT INTO donations (token, gateway, amount, item_id, qty, purp
     json_encode(meta_context($pageUrl)), date('Y-m-d H:i:s'),
 ]);
 $id = (int) db()->lastInsertId();
-db()->prepare('UPDATE donations SET books = ? WHERE id = ?')->execute([$bookIds, $id]);
+db()->prepare('UPDATE donations SET books = ?, details = ? WHERE id = ?')->execute([$bookIds, $details, $id]);
 $setOrder = db()->prepare('UPDATE donations SET order_id = ? WHERE id = ?');
 $thankYou = site_url('thank-you.php?t=' . $token);
 
@@ -95,7 +110,7 @@ if ($gateway === 'razorpay') {
     $setOrder->execute([$res['id'], $id]);
     json_out([
         'gateway' => 'razorpay', 'key' => s('razorpay_key'), 'order_id' => $res['id'], 'amount' => $amount,
-        'token' => $token, 'thank_you' => $thankYou, 'description' => $bookIds !== '' ? 'E-book order' : 'Donation', 'prefill' => ['name' => $name, 'contact' => '+91' . $phone, 'email' => $email],
+        'token' => $token, 'thank_you' => $thankYou, 'description' => $bookIds !== '' ? 'Online order' : 'Donation', 'prefill' => ['name' => $name, 'contact' => '+91' . $phone, 'email' => $email],
     ]);
 }
 

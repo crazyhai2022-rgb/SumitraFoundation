@@ -3,26 +3,55 @@ require __DIR__ . '/../lib/app.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 
-// field types: text, area, bigarea, image, secret, toggle, select
+// field types: text, area, bigarea, image, secret, toggle, select, heading (starts a new card)
+const ASK = ['off' => 'Do not ask', 'optional' => 'Ask (optional)', 'required' => 'Ask (compulsory)'];
 const SECTIONS = [
-    'logo' => ['Logo', [
+    'general' => ['General & Branding', [
+        '_b' => ['Logo & name', 'heading'],
+        'site_name' => ['Business name'], 'tagline' => ['Tagline'],
         'logo' => ['Header logo (top of website)', 'image'], 'logo_full' => ['Footer / share logo', 'image'],
         'favicon' => ['Browser tab icon (small square)', 'image'],
-    ]],
-    'store' => ['Gita Store', [
-        'store_title' => ['Home heading'], 'store_text' => ['Home text', 'area'], 'store_image' => ['Home background image', 'image'],
-        'gita_title' => ['About Gita heading'], 'gita_text' => ['About Gita text', 'bigarea'], 'gita_image' => ['About Gita image', 'image'],
-    ]],
-    'general' => ['Site & Contact', [
-        'site_name' => ['Foundation name'], 'tagline' => ['Tagline'],
-        'site_url' => ['Website address (e.g. https://yourdomain.org)'],
+        '_c' => ['Business details', 'heading'],
         'phone' => ['Mobile number'], 'email' => ['Email'], 'address' => ['Address'], 'owner_name' => ['Business owner name'],
         'facebook' => ['Facebook link'], 'instagram' => ['Instagram link'], 'youtube' => ['YouTube link'],
-        'contact_on' => ['Show Contact in top menu, contact form and volunteer strip', 'toggle'],
+        '_g' => ['Website settings', 'heading'],
+        'site_url' => ['Website address (e.g. https://yourdomain.com)'],
         'seo_title' => ['Google title'], 'seo_description' => ['Google description', 'area'],
+        'contact_on' => ['Show "Contact" in top menu', 'toggle'],
+        'ngo_on' => ['Show Foundation / charity sections (donation, gallery, causes)', 'toggle'],
     ]],
-    'content' => ['Page Text & Images', [
+    'store' => ['Home Page', [
+        '_h' => ['Top banner', 'heading'],
         'topbar' => ['Top strip text (empty = hidden)'],
+        'store_title' => ['Heading'], 'store_text' => ['Text', 'area'], 'store_image' => ['Background image', 'image'],
+        '_p' => ['Products area', 'heading'],
+        'shop_title' => ['Products heading'], 'cover_label' => ['Small line printed on book covers'],
+        '_a' => ['About section', 'heading'],
+        'gita_on' => ['Show the Bhagavad Gita page and sections', 'toggle'],
+        'gita_title' => ['Heading'], 'gita_text' => ['Text', 'bigarea'], 'gita_image' => ['Image', 'image'],
+    ]],
+    'checkout' => ['Checkout Form', [
+        '_i' => ['Name, email and mobile number are always asked (needed for payment and download)', 'heading'],
+        'ask_address' => ['Address', 'select', ASK], 'ask_city' => ['City', 'select', ASK],
+        'ask_state' => ['State', 'select', ASK], 'ask_pincode' => ['PIN code', 'select', ASK],
+        '_q' => ['Your own questions', 'heading'],
+        'ask_custom' => ['One question per line. Put * at the end to make it compulsory (e.g. Date of birth*)', 'area'],
+    ]],
+    'payments' => ['Payment Gateways', [
+        '_rz' => ['Razorpay', 'heading'],
+        'razorpay_on' => ['Use Razorpay', 'toggle'], 'razorpay_key' => ['Key ID'],
+        'razorpay_secret' => ['Key Secret', 'secret'], 'razorpay_webhook_secret' => ['Webhook Secret', 'secret'],
+        '_cf' => ['Cashfree', 'heading'],
+        'cashfree_on' => ['Use Cashfree', 'toggle'], 'cashfree_mode' => ['Mode', 'select', ['sandbox' => 'Test (sandbox)', 'production' => 'Live (production)']],
+        'cashfree_app_id' => ['App ID'], 'cashfree_secret' => ['Secret Key', 'secret'],
+    ]],
+    'donations' => ['Donation Settings', [
+        'donate_title' => ['Donation box heading'], 'donate_text' => ['Donation box text'],
+        'amounts' => ['Amount buttons: amount=small text, comma separated'], 'min_amount' => ['Minimum amount ₹'],
+        '_upi' => ['Direct UPI (optional)', 'heading'],
+        'upi_id' => ['UPI ID'], 'upi_name' => ['Payee name'], 'upi_qr' => ['QR code image', 'image'],
+    ]],
+    'content' => ['Foundation Page Text', [
         'hero_title' => ['Home heading'], 'hero_text' => ['Home text', 'area'],
         'hero_image' => ['Home background image', 'image'], 'hero_button' => ['Home button text'],
         'about_title' => ['About heading'], 'about_text' => ['About text', 'bigarea'], 'about_image' => ['About image', 'image'],
@@ -30,18 +59,6 @@ const SECTIONS = [
         'india_image' => ['India banner (above the volunteer strip; empty = hidden)', 'image'],
         'sponsor_label' => ['Sponsor small heading'], 'sponsor_title' => ['Sponsor heading'], 'sponsor_text' => ['Sponsor text', 'area'], 'sponsor_note' => ['Sponsor transparency note', 'area'],
         'cta_title' => ['Volunteer strip heading'], 'cta_text' => ['Volunteer strip text'],
-    ]],
-    'payments' => ['Donation & Payments', [
-        'donate_title' => ['Donation box heading'], 'donate_text' => ['Donation box text'],
-        'amounts' => ['Amount buttons: amount=small text, comma separated'], 'min_amount' => ['Minimum amount ₹'],
-        '_rz' => ['Razorpay', 'heading'],
-        'razorpay_on' => ['Use Razorpay', 'toggle'], 'razorpay_key' => ['Key ID'],
-        'razorpay_secret' => ['Key Secret', 'secret'], 'razorpay_webhook_secret' => ['Webhook Secret', 'secret'],
-        '_cf' => ['Cashfree', 'heading'],
-        'cashfree_on' => ['Use Cashfree', 'toggle'], 'cashfree_mode' => ['Mode', 'select', ['sandbox' => 'Test (sandbox)', 'production' => 'Live (production)']],
-        'cashfree_app_id' => ['App ID'], 'cashfree_secret' => ['Secret Key', 'secret'],
-        '_upi' => ['Direct UPI (optional)', 'heading'],
-        'upi_id' => ['UPI ID'], 'upi_name' => ['Payee name'], 'upi_qr' => ['QR code image', 'image'],
     ]],
     'meta' => ['Meta Pixel & CAPI', [
         'pixel_id' => ['Meta Pixel ID'], 'capi_token' => ['Conversions API access token', 'secret'],
@@ -56,7 +73,10 @@ const SECTIONS = [
 // type => [menu label, fields]
 const PAGE_PLACES = ['footer' => 'Footer', 'menu' => 'Top menu', 'both' => 'Top menu and footer', 'none' => 'No link (direct address only)'];
 const LISTS = [
-    'book' => ['Products (E-Books)', ['title' => 'Product name (book title)', 'body' => 'Description', 'image' => 'Cover photo (an uploaded image is shown as the full cover)', 'amount' => 'Price ₹', 'extra' => 'Language / sub-title', 'file' => 'E-book PDF']],
+    'book' => ['Products', ['title' => 'Product name', 'body' => 'Description', 'image' => 'Product photo (an uploaded image is shown as the full cover)',
+        'amount' => 'Selling price ₹', 'mrp' => 'MRP ₹ (higher price shown struck out; 0 = none)', 'extra' => 'Sub-title / language',
+        'file' => 'Digital file the buyer downloads', 'link' => 'Or a download link (Google Drive etc.), used when no file is uploaded',
+        'ask' => 'Extra details to ask the buyer of this product (one per line, * = compulsory)']],
     'page' => ['Pages', ['title' => 'Page name', 'body' => 'Page content (## heading, - list, blank line = new paragraph)', 'image' => 'Top photo (optional)', 'extra' => 'Where to show the link']],
     'program' => ['Our Causes', ['title' => 'Title', 'body' => 'Description', 'image' => 'Image', 'extra' => 'Emoji icon']],
     'sponsor' => ['Sponsor Items', ['title' => 'Item name', 'body' => 'Description', 'image' => 'Image', 'amount' => 'Price ₹', 'extra' => 'Target quantity (0 = no progress bar)']],
@@ -65,6 +85,7 @@ const LISTS = [
     'trust' => ['Registrations', ['title' => 'Name (e.g. 12A, 80G, NGO Darpan)', 'body' => 'Registration number / note']],
     'testimonial' => ['Testimonials', ['title' => 'Person name', 'body' => 'Their words']],
 ];
+const NGO_PAGES = ['s=content', 's=donations', 'l=program', 'l=sponsor', 'l=gallery', 'l=stat', 'l=trust', 'l=testimonial'];
 
 function go(string $to, string $msg = '', bool $error = false): never
 {
@@ -94,25 +115,42 @@ function upload(string $field, string $back): ?string
     return $name;
 }
 
-/** Saves an uploaded PDF outside the public folders and returns its name. */
-function upload_pdf(string $back): ?string
+/** Saves the file that is sold outside the public folders and returns its name. */
+function upload_digital(string $back): ?string
 {
-    $f = $_FILES['pdf_file'] ?? null;
+    $f = $_FILES['digital_file'] ?? null;
     if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) {
         return null;
     }
-    if ($f['error'] !== UPLOAD_ERR_OK || file_get_contents($f['tmp_name'], false, null, 0, 5) !== '%PDF-') {
-        go($back, 'PDF not saved: choose a PDF file within the hosting upload limit (' . ini_get('upload_max_filesize') . ').', true);
+    $ext = strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION));
+    $head = $f['error'] === UPLOAD_ERR_OK ? (string) file_get_contents($f['tmp_name'], false, null, 0, 5) : '';
+    $ok = $head !== '' && isset(DIGITAL_TYPES[$ext])
+        && ($ext !== 'pdf' || $head === '%PDF-')
+        && (!in_array($ext, ['zip', 'epub'], true) || str_starts_with($head, 'PK'));
+    if (!$ok) {
+        go($back, 'File not saved: use PDF, ZIP, EPUB, MP3 or MP4 within the upload limit (' . ini_get('upload_max_filesize') . '). Bigger files: use a download link.', true);
     }
     $dir = DATA_DIR . '/ebooks';
     if (!is_dir($dir)) {
         mkdir($dir, 0750, true);
     }
-    $name = bin2hex(random_bytes(16)) . '.pdf';
+    $name = bin2hex(random_bytes(16)) . '.' . $ext;
     if (!move_uploaded_file($f['tmp_name'], "{$dir}/{$name}")) {
-        go($back, 'PDF not saved: check the permissions of the data folder.', true);
+        go($back, 'File not saved: check the permissions of the data folder.', true);
     }
     return $name;
+}
+
+/** Stores the email / mobile the admin signs in with; both empty means password only. */
+function save_login_id(string $email, string $phone, string $back): void
+{
+    $email = strtolower(clean($email, 120));
+    $phone = clean($phone, 20);
+    if (($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) || ($phone !== '' && phone10($phone) === '')) {
+        go($back, 'Enter a valid email / 10 digit mobile number, or leave it empty.', true);
+    }
+    save_setting('admin_email', $email);
+    save_setting('admin_phone', $phone === '' ? '' : phone10($phone));
 }
 
 function csv_cell(mixed $v): string
@@ -147,6 +185,7 @@ if ($action === 'setup' && $passwordHash === '') {
     if (strlen($pass) < 10) {
         go('', 'Password must be at least 10 characters.', true);
     }
+    save_login_id((string) ($_POST['login_email'] ?? ''), (string) ($_POST['login_phone'] ?? ''), '');
     save_setting('admin_hash', password_hash($pass, PASSWORD_DEFAULT));
     @unlink($codeFile);
     session_regenerate_id(true);
@@ -158,8 +197,12 @@ if ($action === 'login' && $passwordHash !== '') {
     if (!rate_ok('login', 8, 900)) {
         go('', 'Too many attempts. Wait 15 minutes.', true);
     }
-    if (!password_verify((string) ($_POST['password'] ?? ''), $passwordHash)) {
-        go('', 'Wrong password.', true);
+    $given = strtolower(clean($_POST['login'] ?? '', 120));
+    $idOk = (s('admin_email') === '' && s('admin_phone') === '')
+        || (s('admin_email') !== '' && $given === s('admin_email'))
+        || (s('admin_phone') !== '' && phone10($given) === s('admin_phone'));
+    if (!password_verify((string) ($_POST['password'] ?? ''), $passwordHash) || !$idOk) {
+        go('', 'Wrong login details.', true);
     }
     session_regenerate_id(true);
     $_SESSION['admin'] = hash('sha256', $passwordHash);
@@ -215,6 +258,13 @@ if ($loggedIn && $post) {
             db()->prepare('DELETE FROM items WHERE id = ? AND type = ?')->execute([$id, $type]);
             go($back, 'Deleted.');
         }
+        if ($action === 'item_save' && in_array($type, ['book', 'page'], true) && clean($_POST['title'] ?? '') === '') {
+            go($back, 'Please enter a name.', true);
+        }
+        $link = clean($_POST['link'] ?? '', 800);
+        if ($link !== '' && !preg_match('#^https://#i', $link)) {
+            go($back, 'The download link must start with https://', true);
+        }
         $row = [
             clean($_POST['title'] ?? '', 200),
             clean($_POST['body'] ?? '', $type === 'page' ? 30000 : 2000),
@@ -224,10 +274,7 @@ if ($loggedIn && $post) {
             (int) ($_POST['sort'] ?? 0),
             isset($_POST['active']) ? 1 : 0,
         ];
-        $pdf = $type === 'book' ? upload_pdf($back) : null;
-        if (in_array($type, ['book', 'page'], true) && $row[0] === '') {
-            go($back, 'Please enter a name.', true);
-        }
+        $file = $type === 'book' ? upload_digital($back) : null;
         if (in_array($type, ['sponsor', 'book'], true) && $row[3] < 1) {
             go($back, 'Please enter a price.', true);
         }
@@ -236,8 +283,16 @@ if ($loggedIn && $post) {
         } else {
             db()->prepare('INSERT INTO items (title, body, image, amount, extra, sort, active, type) VALUES (?,?,?,?,?,?,?,?)')->execute([...$row, $type]);
         }
-        if ($pdf !== null) {
-            db()->prepare('UPDATE items SET file = ? WHERE id = ? AND type = "book"')->execute([$pdf, $id ?: (int) db()->lastInsertId()]);
+        $id = $id ?: (int) db()->lastInsertId();
+        if ($type === 'book') {
+            db()->prepare('UPDATE items SET mrp = ?, ask = ?, link = ? WHERE id = ?')
+                ->execute([max(0, (int) ($_POST['mrp'] ?? 0)), clean($_POST['ask'] ?? '', 800), $link, $id]);
+            if (isset($_POST['remove_file'])) {
+                db()->prepare('UPDATE items SET file = "" WHERE id = ?')->execute([$id]);
+            }
+        }
+        if ($file !== null) {
+            db()->prepare('UPDATE items SET file = ? WHERE id = ? AND type = "book"')->execute([$file, $id]);
         }
         go($back, 'Saved.');
     }
@@ -248,36 +303,83 @@ if ($loggedIn && $post) {
     if ($action === 'recheck') {
         $d = donation_by('token', clean($_POST['token'] ?? '', 64));
         $d = $d ? refresh_donation($d) : null;
-        go('p=donations', $d ? 'Status: ' . $d['status'] : 'Not found.', !$d);
+        go('p=orders', $d ? 'Status: ' . $d['status'] : 'Not found.', !$d);
     }
     if ($action === 'capi_test') {
         [$code, $raw] = meta_send('PageView', 'test_' . bin2hex(random_bytes(6)), meta_context(site_url()));
         go('s=meta', $code === 200 ? 'Meta accepted the test event.' : 'Meta test failed (' . $code . '): ' . mb_substr($raw, 0, 200), $code !== 200);
     }
+    if ($action === 'login_id') {
+        if (!password_verify((string) ($_POST['current'] ?? ''), $passwordHash)) {
+            go('p=account', 'Current password is wrong.', true);
+        }
+        save_login_id((string) ($_POST['login_email'] ?? ''), (string) ($_POST['login_phone'] ?? ''), 'p=account');
+        go('p=account', 'Login details saved.');
+    }
     if ($action === 'password') {
         $new = (string) ($_POST['new'] ?? '');
         if (!password_verify((string) ($_POST['current'] ?? ''), $passwordHash) || strlen($new) < 10) {
-            go('p=password', 'Current password is wrong, or the new one is under 10 characters.', true);
+            go('p=account', 'Current password is wrong, or the new one is under 10 characters.', true);
         }
         save_setting('admin_hash', password_hash($new, PASSWORD_DEFAULT));
         $_SESSION['admin'] = hash('sha256', s('admin_hash'));
-        go('p=password', 'Password changed.');
+        go('p=account', 'Password changed.');
     }
 }
 
 if ($loggedIn && isset($_GET['export'])) {
-    $table = $_GET['export'] === 'messages' ? 'messages' : 'donations';
-    $cols = $table === 'messages'
-        ? ['created_at', 'kind', 'name', 'phone', 'email', 'message']
-        : ['created_at', 'status', 'amount', 'name', 'phone', 'email', 'purpose', 'gateway', 'order_id', 'payment_id', 'paid_at'];
+    $what = in_array($_GET['export'], ['messages', 'customers'], true) ? $_GET['export'] : 'orders';
+    if ($what === 'customers') {
+        $rows = customers();
+        $cols = ['name', 'email', 'phone', 'orders', 'spent', 'last'];
+    } else {
+        $cols = $what === 'messages'
+            ? ['created_at', 'kind', 'name', 'phone', 'email', 'message']
+            : ['created_at', 'status', 'amount', 'name', 'phone', 'email', 'purpose', 'details', 'gateway', 'order_id', 'payment_id', 'paid_at'];
+        $rows = db()->query('SELECT ' . implode(',', $cols) . ' FROM ' . ($what === 'messages' ? 'messages' : 'donations') . ' ORDER BY id DESC');
+    }
     header('Content-Type: text/csv; charset=utf-8');
-    header("Content-Disposition: attachment; filename={$table}.csv");
+    header("Content-Disposition: attachment; filename={$what}.csv");
     $out = fopen('php://output', 'w');
     fputcsv($out, $cols, ',', '"', '');
-    foreach (db()->query('SELECT ' . implode(',', $cols) . " FROM {$table} ORDER BY id DESC") as $r) {
-        fputcsv($out, array_map('csv_cell', $r), ',', '"', '');
+    foreach ($rows as $r) {
+        fputcsv($out, array_map('csv_cell', array_map(fn($c) => $r[$c], $cols)), ',', '"', '');
     }
     exit;
+}
+
+function customers(): array
+{
+    return db()->query('SELECT MAX(name) name, MAX(email) email, MAX(phone) phone, COUNT(*) orders, SUM(amount) spent, MAX(paid_at) last
+        FROM donations WHERE status = "paid" GROUP BY CASE WHEN email <> "" THEN LOWER(email) ELSE phone END ORDER BY last DESC LIMIT 2000')->fetchAll();
+}
+
+function one(string $sql, array $args = []): int
+{
+    $st = db()->prepare($sql);
+    $st->execute($args);
+    return (int) $st->fetchColumn();
+}
+
+function icon(string $name): string
+{
+    $paths = [
+        'dash' => 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        'orders' => 'M6 2l-3 4v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0',
+        'users' => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+        'box' => 'M21 16V8l-9-5-9 5v8l9 5zM3.3 7L12 12l8.7-5M12 22V12',
+        'card' => 'M2 5h20v14H2zM2 10h20',
+        'brand' => 'M12 2a10 10 0 100 20c1.7 0 2-1 2-2v-1a2 2 0 012-2h2a4 4 0 004-4c0-6-4.5-11-10-11zM7 11h.01M10 7h.01M15 7h.01',
+        'home' => 'M3 11l9-8 9 8M5 10v11h14V10',
+        'form' => 'M9 11l3 3 8-8M20 12v8H4V4h12',
+        'page' => 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h8',
+        'shield' => 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+        'chart' => 'M3 3v18h18M7 15l4-5 3 3 6-7',
+        'mail' => 'M4 4h16v16H4zM4 6l8 7 8-7',
+        'lock' => 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
+        'heart' => 'M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 15 12 21 12 21z',
+    ];
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $paths[$name] . '"/></svg>';
 }
 
 function hidden(string $action, array $more = []): void
@@ -335,8 +437,10 @@ function item_form(string $type, ?array $item): void
     foreach (LISTS[$type][1] as $col => $label) {
         $v = (string) ($item[$col] ?? '');
         if ($col === 'file') {
-            echo '<div class="field"><span>' . e($label) . '</span><p class="small">' . ($v !== '' ? '✅ PDF uploaded' : '⚠️ No PDF yet: customers cannot buy this book until you upload it.')
-                . '</p><input type="file" name="pdf_file" accept="application/pdf"></div>';
+            echo '<div class="field"><span>' . e($label) . '</span><p class="small">'
+                . ($v !== '' ? '✅ File uploaded (.' . e(pathinfo($v, PATHINFO_EXTENSION)) . ')' : 'No file yet. PDF, ZIP, EPUB, MP3 or MP4, up to ' . e(ini_get('upload_max_filesize')) . '.')
+                . '</p><input type="file" name="digital_file" accept=".pdf,.zip,.epub,.mp3,.mp4">'
+                . ($v !== '' ? '<label class="check small"><input type="checkbox" name="remove_file" value="1"> Remove this file</label>' : '') . '</div>';
         } elseif ($col === 'image') {
             image_field('image', $label, $v);
         } elseif ($col === 'extra' && $type === 'page') {
@@ -345,15 +449,16 @@ function item_form(string $type, ?array $item): void
                 echo '<option value="' . $k . '"' . ($k === ($v ?: 'footer') ? ' selected' : '') . '>' . e($t) . '</option>';
             }
             echo '</select></label>';
-        } elseif ($col === 'body') {
-            echo '<label>' . e($label) . '<textarea name="body" rows="' . ($type === 'page' ? 14 : 3) . '">' . e($v) . '</textarea></label>';
+        } elseif ($col === 'body' || $col === 'ask') {
+            echo '<label>' . e($label) . '<textarea name="' . $col . '" rows="' . ($type === 'page' ? 14 : 3) . '">' . e($v) . '</textarea></label>';
         } else {
-            echo '<label>' . e($label) . '<input name="' . $col . '" value="' . e($v) . '"' . ($col === 'amount' ? ' type="number" min="1"' : '') . '></label>';
+            $attr = $col === 'amount' ? ' type="number" min="1" required' : ($col === 'mrp' ? ' type="number" min="0"' : ($col === 'title' ? ' required' : ''));
+            echo '<label>' . e($label) . '<input name="' . $col . '" value="' . e($v) . '"' . $attr . '></label>';
         }
     }
     echo '<label>Order (smaller shows first)<input type="number" name="sort" value="' . (int) ($item['sort'] ?? 0) . '"></label>'
         . '<label class="check"><input type="checkbox" name="active" value="1"' . (($item['active'] ?? 1) ? ' checked' : '') . '> Show on website</label>'
-        . '<button class="btn">' . ($item ? 'Save' : 'Add') . '</button></form>';
+        . '<button class="btn">' . ($item ? 'Save changes' : 'Add') . '</button></form>';
     if ($item) {
         echo '<form method="post" onsubmit="return confirm(\'Delete this entry?\')">';
         hidden('item_delete', ['type' => $type, 'id' => $item['id']]);
@@ -361,11 +466,90 @@ function item_form(string $type, ?array $item): void
     }
 }
 
+function list_page(string $type): void
+{
+    $label = LISTS[$type][0];
+    $one = ['book' => 'product', 'page' => 'page'][$type] ?? 'entry';
+    $edit = (string) ($_GET['edit'] ?? '');
+    if ($edit !== '') {
+        $item = null;
+        foreach (items($type, false) as $i) {
+            if ((string) $i['id'] === $edit) {
+                $item = $i;
+            }
+        }
+        echo '<p><a class="btn alt tiny" href="?l=' . $type . '">← Back to ' . e($label) . '</a></p><h1>' . ($item ? 'Edit ' : 'Add ') . $one . '</h1>';
+        item_form($type, $item);
+        return;
+    }
+    echo '<div class="head"><h1>' . e($label) . '</h1><a class="btn" href="?l=' . $type . '&amp;edit=new">＋ Add ' . $one . '</a></div>';
+    $rows = items($type, false);
+    if (!$rows) {
+        echo '<div class="box">Nothing here yet.</div>';
+        return;
+    }
+    echo '<div class="scroll"><table><tr><th></th><th>Name</th>' . ($type === 'book' ? '<th>Price</th>' : '') . '<th>Status</th><th></th></tr>';
+    foreach ($rows as $i) {
+        $status = $i['active'] ? '<span class="tag ok">Live</span>' : '<span class="tag">Hidden</span>';
+        if ($type === 'book' && !product_ready($i)) {
+            $status .= ' <span class="tag warn">No file / link</span>';
+        }
+        echo '<tr><td class="thumb">' . ($i['image'] !== '' ? '<img src="' . e(img($i['image'], 120)) . '" alt="">' : '') . '</td>'
+            . '<td><b>' . e($i['title'] ?: '(no title)') . '</b></td>'
+            . ($type === 'book' ? '<td>' . price_html($i) . '</td>' : '')
+            . '<td>' . $status . '</td><td class="right">'
+            . ($type === 'page' && $i['active'] ? '<a class="btn alt tiny" target="_blank" href="' . e(url('page.php?id=' . (int) $i['id'])) . '">View</a> ' : '')
+            . '<a class="btn tiny" href="?l=' . $type . '&amp;edit=' . (int) $i['id'] . '">Edit</a></td></tr>';
+    }
+    echo '</table></div>';
+}
+
+/** Orders table used by the dashboard and the orders page. */
+function orders_table(array $rows): void
+{
+    if (!$rows) {
+        echo '<div class="box">No orders yet.</div>';
+        return;
+    }
+    echo '<div class="scroll"><table><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Items</th><th>Status</th></tr>';
+    foreach ($rows as $d) {
+        echo '<tr><td>' . e($d['created_at']) . '</td><td><b>' . e($d['name']) . '</b><br><small>' . e($d['phone']) . '<br>' . e($d['email']) . '</small>';
+        foreach (json_decode($d['details'] ?: '[]', true) ?: [] as $q => $a) {
+            echo '<br><small><i>' . e((string) $q) . ':</i> ' . e((string) $a) . '</small>';
+        }
+        echo '</td><td>₹' . number_format((int) $d['amount']) . '</td><td>' . e($d['purpose']) . '<br><small>' . e(ucfirst($d['gateway']) . ' ' . $d['order_id']) . '</small></td><td>';
+        if ($d['status'] === 'paid') {
+            echo '<span class="tag ok">Paid</span>';
+            if ($d['books'] !== '') {
+                echo '<br><a href="' . e(site_url('thank-you.php?t=' . $d['token'])) . '" target="_blank">Download page</a>';
+            }
+        } else {
+            echo '<form method="post">';
+            hidden('recheck', ['token' => $d['token']]);
+            echo '<span class="tag warn">Not paid</span> <button class="btn alt tiny">Re-check</button></form>';
+        }
+        echo '</td></tr>';
+    }
+    echo '</table></div>';
+}
+
 $section = (string) ($_GET['s'] ?? '');
 $list = (string) ($_GET['l'] ?? '');
 $page = (string) ($_GET['p'] ?? '');
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
+$ngo = s('ngo_on') === '1';
+$current = $section !== '' ? "s={$section}" : ($list !== '' ? "l={$list}" : ($page !== '' ? "p={$page}" : ''));
+
+$menu = [
+    '' => [['', 'Dashboard', 'dash'], ['p=orders', 'Orders', 'orders'], ['p=customers', 'Customers', 'users'], ['l=book', 'Products', 'box']],
+    'Store setup' => [['s=payments', 'Payment Gateways', 'card'], ['s=checkout', 'Checkout Form', 'form'], ['s=general', 'General & Branding', 'brand']],
+    'Website' => [['s=store', 'Home Page', 'home'], ['l=page', 'Pages', 'page'], ['s=policies', 'Policies', 'shield'], ['s=meta', 'Meta Pixel & CAPI', 'chart'], ['p=messages', 'Messages', 'mail']],
+];
+if ($ngo) {
+    $menu['Foundation'] = array_map(fn($k) => [$k, str_starts_with($k, 's=') ? SECTIONS[substr($k, 2)][0] : LISTS[substr($k, 2)][0], 'heart'], NGO_PAGES);
+}
+$menu['Account'] = [['p=account', 'Login & Password', 'lock']];
 ?>
 <!doctype html>
 <html lang="en">
@@ -375,59 +559,77 @@ unset($_SESSION['flash']);
 <meta name="robots" content="noindex,nofollow">
 <title>Admin | <?= e(s('site_name')) ?></title>
 <link rel="icon" href="<?= e(img(s('favicon'))) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/admin.css')) ?>">
+<link rel="stylesheet" href="<?= e(url('assets/admin.css')) ?>?v=<?= filemtime(ROOT . '/assets/admin.css') ?>">
 </head>
 <body class="<?= $loggedIn ? 'in' : 'out' ?>">
 <?php if (!$loggedIn): ?>
   <form method="post" class="box login">
     <img src="<?= e(img(s('logo'))) ?>" alt="">
-    <h1><?= $passwordHash === '' ? 'Create admin password' : 'Admin Login' ?></h1>
+    <h1><?= $passwordHash === '' ? 'Create admin login' : 'Admin Login' ?></h1>
     <?php if ($flash): ?><p class="flash <?= $flash[1] ? 'err' : '' ?>"><?= e($flash[0]) ?></p><?php endif ?>
     <?php if ($passwordHash === ''): ?>
       <?php hidden('setup'); ?>
       <p class="small">Open the file <b>data/setup-code.txt</b> in your hosting File Manager and copy the code here.</p>
       <label>Setup code<input name="code" required autocomplete="off"></label>
+      <label>Login email (optional)<input type="email" name="login_email" autocomplete="email"></label>
+      <label>Login mobile (optional)<input type="tel" name="login_phone" autocomplete="tel"></label>
       <label>New password (min 10 characters)<input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
     <?php else: ?>
       <?php hidden('login'); ?>
+      <?php if (s('admin_email') !== '' || s('admin_phone') !== ''): ?>
+        <label>Email or mobile number<input name="login" required autocomplete="username"></label>
+      <?php endif ?>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
     <?php endif ?>
-    <button class="btn">Continue</button>
+    <button class="btn block">Continue</button>
   </form>
 <?php else: ?>
+  <input type="checkbox" id="nav" hidden>
   <aside>
-    <b><?= e(s('site_name')) ?></b>
-    <a href="?">Dashboard</a>
-    <a href="?p=donations">Orders &amp; Donations</a>
-    <a href="?p=messages">Enquiries</a>
-    <h4>Settings</h4>
-    <?php foreach (SECTIONS as $k => $v): ?><a href="?s=<?= $k ?>"><?= e($v[0]) ?></a><?php endforeach ?>
-    <h4>Lists</h4>
-    <?php foreach (LISTS as $k => $v): ?><a href="?l=<?= $k ?>"><?= e($v[0]) ?></a><?php endforeach ?>
-    <h4>Account</h4>
-    <a href="?p=password">Change password</a>
-    <a href="<?= e(url('index.php')) ?>" target="_blank">View website ↗</a>
-    <form method="post"><?php hidden('logout'); ?><button class="btn alt">Logout</button></form>
+    <div class="brand"><img src="<?= e(img(s('logo'))) ?>" alt=""><b><?= e(s('site_name')) ?></b></div>
+    <?php foreach ($menu as $group => $links): ?>
+      <?php if ($group !== ''): ?><h4><?= e($group) ?></h4><?php endif ?>
+      <?php foreach ($links as [$q, $label, $ic]): ?>
+        <a href="?<?= $q ?>"<?= $q === $current ? ' class="on"' : '' ?>><?= icon($ic) ?><?= e($label) ?></a>
+      <?php endforeach ?>
+    <?php endforeach ?>
   </aside>
+  <div class="content">
+  <header>
+    <label for="nav" class="burger">☰</label>
+    <a href="<?= e(url('index.php')) ?>" target="_blank">View website ↗</a>
+    <form method="post"><?php hidden('logout'); ?><button class="btn alt tiny">Logout</button></form>
+  </header>
   <main>
     <?php if ($flash): ?><p class="flash <?= $flash[1] ? 'err' : '' ?>"><?= e($flash[0]) ?></p><?php endif ?>
 
     <?php if (isset(SECTIONS[$section])): ?>
       <h1><?= e(SECTIONS[$section][0]) ?></h1>
-      <?php if ($section === 'payments'): ?>
-        <div class="box small">
-          <p>Add these webhook addresses in your gateway dashboard (HTTPS required):</p>
-          <p>Razorpay (events <b>payment.captured</b>, <b>order.paid</b>):<br><code><?= e(site_url('api/webhook.php?g=razorpay')) ?></code></p>
-          <p>Cashfree (payment success):<br><code><?= e(site_url('api/webhook.php?g=cashfree')) ?></code></p>
-        </div>
-      <?php endif ?>
-      <?php if ($section === 'policies'): ?><p class="small">Start a line with <code>## </code> for a heading and <code>- </code> for a list. {name}, {phone}, {address}, {email} are filled automatically.</p><?php endif ?>
-      <form method="post" enctype="multipart/form-data" class="box">
+      <?php if ($section === 'policies'): ?><p class="small">Start a line with <code>## </code> for a heading and <code>- </code> for a list. {name}, {phone}, {address}, {email}, {owner} are filled automatically.</p><?php endif ?>
+      <form method="post" enctype="multipart/form-data">
         <?php hidden('settings', ['section' => $section]);
+        echo '<div class="box">';
+        $first = true;
         foreach (SECTIONS[$section][1] as $key => $def) {
-            setting_field($key, $def);
-        } ?>
-        <button class="btn">Save</button>
+            if (($def[1] ?? '') === 'heading') {
+                echo $first ? '' : '</div><div class="box">';
+                echo '<h2>' . e($def[0]);
+                if ($section === 'payments') {
+                    $name = $key === '_rz' ? 'razorpay' : 'cashfree';
+                    echo isset(gateways()[$name]) ? ' <span class="tag ok">Active</span>' : ' <span class="tag warn">Not set up</span>';
+                }
+                echo '</h2>';
+                if ($section === 'payments') {
+                    echo '<p class="small">Webhook URL to add in the gateway dashboard' . ($key === '_rz' ? ' (events payment.captured, order.paid)' : ' (payment success)') . ':<br><code>'
+                        . e(site_url('api/webhook.php?g=' . ($key === '_rz' ? 'razorpay' : 'cashfree'))) . '</code></p>';
+                }
+            } else {
+                setting_field($key, $def);
+            }
+            $first = false;
+        }
+        echo '</div>'; ?>
+        <button class="btn">Save changes</button>
       </form>
       <?php if ($section === 'meta'): ?>
         <form method="post" class="box"><?php hidden('capi_test'); ?>
@@ -442,77 +644,131 @@ unset($_SESSION['flash']);
       <?php endif ?>
 
     <?php elseif (isset(LISTS[$list])): ?>
-      <h1><?= e(LISTS[$list][0]) ?></h1>
-      <?php if (in_array($list, ['stat', 'trust', 'testimonial'], true)): ?>
-        <p class="small">This section stays hidden on the website until you add an entry. Add only real, verifiable information.</p>
-      <?php endif ?>
-      <details><summary>＋ Add new<?= $list === 'book' ? ' product' : ($list === 'page' ? ' page' : '') ?></summary><?php item_form($list, null); ?></details>
-      <?php foreach (items($list, false) as $item): ?>
-        <?php if ($list === 'page' && $item['active']): ?><p class="small"><a href="<?= e(url('page.php?id=' . (int) $item['id'])) ?>" target="_blank">View “<?= e($item['title']) ?>” ↗</a></p><?php endif ?>
-        <details><summary><?= e($item['title'] ?: '(no title)') ?><?= $item['active'] ? '' : ' — hidden' ?><?= $list === 'book' && $item['file'] === '' ? ' — ⚠️ PDF missing' : '' ?></summary><?php item_form($list, $item); ?></details>
-      <?php endforeach ?>
+      <?php list_page($list); ?>
 
-    <?php elseif ($page === 'donations'): ?>
-      <h1>Orders &amp; Donations</h1>
-      <p><a class="btn alt" href="?export=donations">Download CSV</a></p>
-      <div class="scroll"><table><tr><th>Date</th><th>Name</th><th>Mobile</th><th>Amount</th><th>Purpose</th><th>Gateway</th><th>Status</th></tr>
-      <?php foreach (db()->query('SELECT * FROM donations ORDER BY id DESC LIMIT 300') as $d): ?>
-        <tr><td><?= e($d['created_at']) ?></td><td><?= e($d['name']) ?><br><small><?= e($d['email']) ?></small></td><td><?= e($d['phone']) ?></td>
-          <td>₹<?= number_format((int) $d['amount']) ?></td><td><?= e($d['purpose']) ?></td><td><?= e($d['gateway']) ?><br><small><?= e($d['order_id']) ?></small></td>
-          <td><?php if ($d['status'] === 'paid'): ?><span class="paid">Paid</span><?php if ($d['books'] !== ''): ?><br><a href="<?= e(site_url('thank-you.php?t=' . $d['token'])) ?>" target="_blank">Download page</a><?php endif ?><?php else: ?>
-            <form method="post"><?php hidden('recheck', ['token' => $d['token']]); ?>Not paid <button class="btn alt tiny">Re-check</button></form><?php endif ?></td></tr>
+    <?php elseif ($page === 'orders' || $page === 'donations'):
+      $status = in_array($_GET['status'] ?? '', ['paid', 'pending'], true) ? $_GET['status'] : '';
+      $q = clean($_GET['q'] ?? '', 80);
+      $where = [];
+      $args = [];
+      if ($status !== '') {
+          $where[] = $status === 'paid' ? 'status = "paid"' : 'status <> "paid"';
+      }
+      if ($q !== '') {
+          $where[] = '(name LIKE ? OR phone LIKE ? OR email LIKE ? OR order_id LIKE ? OR purpose LIKE ?)';
+          $args = array_fill(0, 5, "%{$q}%");
+      }
+      $st = db()->prepare('SELECT * FROM donations' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 300');
+      $st->execute($args); ?>
+      <div class="head"><h1>Orders</h1><a class="btn alt" href="?export=orders">Download CSV</a></div>
+      <div class="tabs">
+        <?php foreach (['' => 'All', 'paid' => 'Paid', 'pending' => 'Not paid'] as $k => $label): ?><a href="?p=orders&amp;status=<?= $k ?>"<?= $k === $status ? ' class="on"' : '' ?>><?= $label ?></a><?php endforeach ?>
+        <form method="get"><input type="hidden" name="p" value="orders"><input name="q" value="<?= e($q) ?>" placeholder="Search name, mobile, email…"></form>
+      </div>
+      <?php orders_table($st->fetchAll()); ?>
+
+    <?php elseif ($page === 'customers'): ?>
+      <div class="head"><h1>Customers</h1><a class="btn alt" href="?export=customers">Download CSV</a></div>
+      <?php $rows = customers(); if (!$rows): ?><div class="box">No customers yet. They appear after the first paid order.</div><?php else: ?>
+      <div class="scroll"><table><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Orders</th><th>Spent</th><th>Last order</th></tr>
+      <?php foreach ($rows as $c): ?>
+        <tr><td><b><?= e($c['name']) ?></b></td><td><?= e($c['phone']) ?></td><td><?= e($c['email']) ?></td><td><?= (int) $c['orders'] ?></td><td>₹<?= number_format((int) $c['spent']) ?></td><td><?= e($c['last']) ?></td></tr>
       <?php endforeach ?></table></div>
+      <?php endif ?>
 
     <?php elseif ($page === 'messages'): ?>
-      <h1>Enquiries</h1>
-      <p><a class="btn alt" href="?export=messages">Download CSV</a></p>
-      <?php foreach (db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 300') as $m): ?>
+      <div class="head"><h1>Messages</h1><a class="btn alt" href="?export=messages">Download CSV</a></div>
+      <?php $rows = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 300')->fetchAll(); ?>
+      <?php if (!$rows): ?><div class="box">No messages yet.</div><?php endif ?>
+      <?php foreach ($rows as $m): ?>
         <div class="box">
           <p><b><?= e($m['name']) ?></b> · <?= e($m['kind']) ?> · <small><?= e($m['created_at']) ?></small><br>
             <a href="tel:<?= e($m['phone']) ?>"><?= e($m['phone']) ?></a> <?= e($m['email']) ?></p>
           <p><?= nl2br(e($m['message'])) ?></p>
-          <form method="post" onsubmit="return confirm('Delete this enquiry?')"><?php hidden('message_delete', ['id' => $m['id']]); ?><button class="btn danger tiny">Delete</button></form>
+          <form method="post" onsubmit="return confirm('Delete this message?')"><?php hidden('message_delete', ['id' => $m['id']]); ?><button class="btn danger tiny">Delete</button></form>
         </div>
       <?php endforeach ?>
 
-    <?php elseif ($page === 'password'): ?>
-      <h1>Change password</h1>
+    <?php elseif ($page === 'account' || $page === 'password'): ?>
+      <h1>Login &amp; Password</h1>
+      <form method="post" class="box"><?php hidden('login_id'); ?>
+        <h2>Login email / mobile</h2>
+        <p class="small">After saving, you sign in with this email or mobile number and your password. Leave both empty to sign in with only the password.</p>
+        <label>Email<input type="email" name="login_email" value="<?= e(s('admin_email')) ?>"></label>
+        <label>Mobile number<input type="tel" name="login_phone" value="<?= e(s('admin_phone')) ?>"></label>
+        <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+        <button class="btn">Save login</button>
+      </form>
       <form method="post" class="box"><?php hidden('password'); ?>
+        <h2>Change password</h2>
         <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
         <label>New password (min 10 characters)<input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
-        <button class="btn">Change</button>
+        <button class="btn">Change password</button>
       </form>
 
     <?php else:
-      $paid = db()->query('SELECT COUNT(*) c, COALESCE(SUM(amount),0) t FROM donations WHERE status="paid"')->fetch();
-      $today = db()->prepare('SELECT COALESCE(SUM(amount),0) FROM donations WHERE status="paid" AND paid_at LIKE ?');
-      $today->execute([date('Y-m-d') . '%']);
-      $msgs = db()->query('SELECT COUNT(*) FROM messages')->fetchColumn(); ?>
+      $today = date('Y-m-d');
+      $week = date('Y-m-d', strtotime('-6 days'));
+      $month = date('Y-m-d', strtotime('-29 days'));
+      $money = fn(string $from) => '₹' . number_format(one('SELECT COALESCE(SUM(amount),0) FROM donations WHERE status = "paid" AND paid_at >= ?', [$from]));
+      $visitors = fn(string $from) => number_format(one('SELECT COUNT(DISTINCT visitor) FROM visits WHERE day >= ?', [$from]));
+      $cards = [
+          'Visitors' => [
+              ['Today', $visitors($today), one('SELECT COALESCE(SUM(views),0) FROM visits WHERE day = ?', [$today]) . ' page views'],
+              ['Last 7 days', $visitors($week), 'unique visitors'],
+              ['Last 30 days', $visitors($month), one('SELECT COALESCE(SUM(views),0) FROM visits WHERE day >= ?', [$month]) . ' page views'],
+          ],
+          'Money received' => [
+              ['Today', $money($today), ''], ['Last 7 days', $money($week), ''], ['Last 30 days', $money($month), ''], ['All time', $money('0'), ''],
+          ],
+          'Orders & customers' => [
+              ['Paid orders', number_format(one('SELECT COUNT(*) FROM donations WHERE status = "paid"')), one('SELECT COUNT(*) FROM donations WHERE status = "paid" AND paid_at >= ?', [$today]) . ' today'],
+              ['Not paid', number_format(one('SELECT COUNT(*) FROM donations WHERE status <> "paid"')), 'started but not completed'],
+              ['Customers', number_format(count(customers())), 'who have paid'],
+              ['Products', number_format(count(books(false))), count(books()) . ' live'],
+          ],
+      ];
+      $missing = array_filter(books(), fn($b) => !product_ready($b)); ?>
       <h1>Dashboard</h1>
-      <div class="stats">
-        <div class="box"><b>₹<?= number_format((int) $paid['t']) ?></b>Total received</div>
-        <div class="box"><b>₹<?= number_format((int) $today->fetchColumn()) ?></b>Today</div>
-        <div class="box"><b><?= (int) $paid['c'] ?></b>Paid orders</div>
-        <div class="box"><b><?= (int) $msgs ?></b>Enquiries</div>
+      <?php foreach ($cards as $title => $row): ?>
+        <h3 class="cap"><?= e($title) ?></h3>
+        <div class="stats">
+          <?php foreach ($row as [$label, $value, $note]): ?><div class="box"><span><?= e($label) ?></span><b><?= e((string) $value) ?></b><small><?= e((string) $note) ?></small></div><?php endforeach ?>
+        </div>
+      <?php endforeach ?>
+      <h3 class="cap">Setup checklist</h3>
+      <div class="box checklist">
+        <?php foreach ([
+            [!$missing, 'l=book', 'Every live product has a file or download link'],
+            [(bool) gateways(), 's=payments', 'Payment gateway added'],
+            [s('admin_email') !== '' || s('admin_phone') !== '', 'p=account', 'Login email / mobile added'],
+            [s('pixel_id') !== '', 's=meta', 'Meta Pixel added'],
+            [s('site_url') !== '', 's=general', 'Website address added'],
+        ] as [$done, $q, $text]): ?><a href="?<?= $q ?>"><?= $done ? '✅' : '⬜' ?> <?= e($text) ?></a><?php endforeach ?>
       </div>
-      <div class="box quick">
-        <h2>Edit website</h2>
-        <a class="btn" href="?s=logo">Change logo</a>
-        <a class="btn" href="?l=book">Add / edit products</a>
-        <a class="btn" href="?l=page">Add / edit pages</a>
-        <a class="btn" href="?s=policies">Edit policies</a>
-      </div>
-      <div class="box">
-        <h2>Setup checklist</h2>
-        <p><?= array_filter(books(), fn($b) => $b['file'] === '') ? '⬜' : '✅' ?> <a href="?l=book">E-book PDF files uploaded</a></p>
-        <p><?= gateways() ? '✅' : '⬜' ?> <a href="?s=payments">Payment gateway (Razorpay / Cashfree)</a></p>
-        <p><?= s('pixel_id') !== '' ? '✅' : '⬜' ?> <a href="?s=meta">Meta Pixel ID</a></p>
-        <p><?= s('capi_token') !== '' ? '✅' : '⬜' ?> <a href="?s=meta">Conversions API token</a></p>
-        <p><?= s('site_url') !== '' ? '✅' : '⬜' ?> <a href="?s=general">Website address</a></p>
-        <p><?= s('email') !== '' ? '✅' : '⬜' ?> <a href="?s=general">Email</a></p>
-      </div>
+      <h3 class="cap">Recent orders</h3>
+      <?php orders_table(db()->query('SELECT * FROM donations ORDER BY id DESC LIMIT 5')->fetchAll()); ?>
     <?php endif ?>
   </main>
+  </div>
 <?php endif ?>
+<script>
+document.querySelectorAll('input[type=password]').forEach((input) => {
+  const wrap = document.createElement('span');
+  wrap.className = 'pw';
+  input.before(wrap);
+  const eye = document.createElement('button');
+  eye.type = 'button';
+  eye.setAttribute('aria-label', 'Show password');
+  eye.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>';
+  eye.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.classList.toggle('on', show);
+    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+  wrap.append(input, eye);
+});
+</script>
 </body>
 </html>

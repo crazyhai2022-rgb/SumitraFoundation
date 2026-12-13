@@ -6,6 +6,13 @@ function page_head(string $title = '', string $active = ''): void
     $pixel = preg_replace('/\D/', '', s('pixel_id'));
     $pageEventId = 'pv_' . bin2hex(random_bytes(10));
     $nav = ['index.php' => 'Home', 'books.php' => 'E-Books', 'gita.php' => 'Bhagavad Gita', 'foundation.php' => 'Foundation', 'contact.php' => 'Contact'];
+    count_visit();
+    if (s('ngo_on') !== '1') {
+        unset($nav['foundation.php']);
+    }
+    if (s('gita_on') !== '1') {
+        unset($nav['gita.php']);
+    }
     if (s('contact_on') !== '1') {
         unset($nav['contact.php']);
     }
@@ -96,11 +103,14 @@ function page_foot(): void
     <div>
       <h3>Quick Links</h3>
       <a href="<?= e(url('books.php')) ?>">E-Books</a>
-      <a href="<?= e(url('gita.php')) ?>">Bhagavad Gita</a>
-      <a href="<?= e(url('about.php')) ?>">About Us</a>
-      <a href="<?= e(url('foundation.php')) ?>">Foundation Work</a>
-      <a href="<?= e(url('gallery.php')) ?>">Gallery</a>
-      <a href="<?= e(url('donate.php')) ?>">Donate</a>
+      <?php if (s('gita_on') === '1'): ?><a href="<?= e(url('gita.php')) ?>">Bhagavad Gita</a><?php endif ?>
+      <?php if (s('ngo_on') === '1'): ?>
+        <a href="<?= e(url('about.php')) ?>">About Us</a>
+        <a href="<?= e(url('foundation.php')) ?>">Foundation Work</a>
+        <a href="<?= e(url('gallery.php')) ?>">Gallery</a>
+        <a href="<?= e(url('donate.php')) ?>">Donate</a>
+      <?php endif ?>
+      <a href="<?= e(url('cart.php')) ?>">Cart</a>
     </div>
     <div>
       <h3>Our Details</h3>
@@ -285,7 +295,7 @@ function book_grid(array $list): void
         echo '<article class="card book"><a href="' . $href . '">' . book_cover($b) . '</a>'
             . '<h3><a href="' . $href . '">' . e($b['title']) . '</a></h3>'
             . '<p class="muted small">' . e($b['body']) . '</p>'
-            . '<p class="price">₹' . number_format((int) $b['amount']) . ' <small>E-Book (PDF)</small></p>'
+            . '<p class="price">' . price_html($b) . ' <small>' . product_kind($b) . '</small></p>'
             . '<button class="btn alt block" type="button" data-add="' . (int) $b['id'] . '" data-price="' . (int) $b['amount'] . '">Add to Cart</button>'
             . '<button class="btn grad block" type="button" data-buy="' . (int) $b['id'] . '" data-price="' . (int) $b['amount'] . '">Buy Now</button></article>';
     }
