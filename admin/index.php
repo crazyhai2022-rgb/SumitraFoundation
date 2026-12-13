@@ -730,8 +730,7 @@ $menu['Account'] = [['p=account', 'Login & Password', 'lock']];
               ['Customers', number_format(count(customers())), 'who have paid'],
               ['Products', number_format(count(books(false))), count(books()) . ' live'],
           ],
-      ];
-      $missing = array_filter(books(), fn($b) => !product_ready($b)); ?>
+      ]; ?>
       <h1>Dashboard</h1>
       <?php foreach ($cards as $title => $row): ?>
         <h3 class="cap"><?= e($title) ?></h3>
@@ -739,16 +738,6 @@ $menu['Account'] = [['p=account', 'Login & Password', 'lock']];
           <?php foreach ($row as [$label, $value, $note]): ?><div class="box"><span><?= e($label) ?></span><b><?= e((string) $value) ?></b><small><?= e((string) $note) ?></small></div><?php endforeach ?>
         </div>
       <?php endforeach ?>
-      <h3 class="cap">Setup checklist</h3>
-      <div class="box checklist">
-        <?php foreach ([
-            [!$missing, 'l=book', 'Every live product has a file or download link'],
-            [(bool) gateways(), 's=payments', 'Payment gateway added'],
-            [s('admin_email') !== '' || s('admin_phone') !== '', 'p=account', 'Login email / mobile added'],
-            [s('pixel_id') !== '', 's=meta', 'Meta Pixel added'],
-            [s('site_url') !== '', 's=general', 'Website address added'],
-        ] as [$done, $q, $text]): ?><a href="?<?= $q ?>"><?= $done ? '✅' : '⬜' ?> <?= e($text) ?></a><?php endforeach ?>
-      </div>
       <h3 class="cap">Recent orders</h3>
       <?php orders_table(db()->query('SELECT * FROM donations ORDER BY id DESC LIMIT 5')->fetchAll()); ?>
     <?php endif ?>

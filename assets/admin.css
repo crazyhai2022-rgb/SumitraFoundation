@@ -58,7 +58,6 @@ code{background:#eef0f8;padding:2px 6px;border-radius:5px;word-break:break-all}
 .stats b{display:block;font-size:1.8rem;color:var(--ink);line-height:1.35}
 .stats.money .box{background:linear-gradient(135deg,var(--a),var(--a2));border:0}
 .stats.money span,.stats.money b,.stats.money small{color:#fff}
-.checklist a{display:block;text-decoration:none;padding:5px 0;color:inherit}
 .scroll{overflow-x:auto;background:#fff;border-radius:18px;border:1px solid var(--line);margin-bottom:16px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #eef0f6;vertical-align:middle}
