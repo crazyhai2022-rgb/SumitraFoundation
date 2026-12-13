@@ -19,7 +19,8 @@ function default_settings(): array
         'instagram' => '',
         'youtube' => '',
         'contact_on' => '0',
-        'ngo_on' => '0',
+        // A charity site keeps its pages: put an empty file data/ngo.on there. The admin switch overrides it.
+        'ngo_on' => is_file(DATA_DIR . '/ngo.on') ? '1' : '0',
         'admin_theme' => 'indigo',
         'gita_on' => '1',
         'shop_title' => 'Choose Your Gita',
