@@ -8,6 +8,18 @@ ErrorDocument 404 /index.php
     RewriteRule ^(data|lib)(/|$) - [F,L]
     RewriteRule ^(README\.md|router\.php)$ - [F,L]
     RewriteRule \.zip$ - [F,L]
+
+    # Addresses without ".php": send old links to the clean one, then serve the file behind it.
+    RewriteCond %{THE_REQUEST} "^(GET|HEAD) /+index\.php[? ]"
+    RewriteRule ^index\.php$ / [R=301,L]
+    RewriteCond %{THE_REQUEST} "^(GET|HEAD) /+admin/index\.php[? ]"
+    RewriteRule ^admin/index\.php$ /admin/ [R=301,L]
+    RewriteCond %{THE_REQUEST} "^(GET|HEAD) /+[a-z-]+\.php[? ]"
+    RewriteRule ^([a-z-]+)\.php$ /$1 [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([a-z-]+)$ $1.php [L]
 </IfModule>
 
 <IfModule mod_headers.c>

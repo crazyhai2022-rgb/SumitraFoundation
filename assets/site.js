@@ -57,7 +57,7 @@
   $$('[data-buy]').forEach((b) =>
     b.addEventListener('click', () => {
       addToCart(+b.dataset.buy, +b.dataset.price);
-      location.href = `${SF.base}/cart.php`;
+      location.href = `${SF.base}/cart`;
     })
   );
 

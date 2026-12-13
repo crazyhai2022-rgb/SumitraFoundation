@@ -166,9 +166,16 @@ function base_path(): string
     return rtrim($dir, '/');
 }
 
+/** Public address of a page without ".php": "books.php?x" -> "books?x", "index.php" -> "". API files keep their name. */
+function clean_path(string $path): string
+{
+    $path = preg_replace('#^(admin/)?index\.php(?=$|\?)#', '$1', ltrim($path, '/'));
+    return preg_replace('#^([a-z-]+)\.php(?=$|\?)#', '$1', $path);
+}
+
 function url(string $path = ''): string
 {
-    return base_path() . '/' . ltrim($path, '/');
+    return base_path() . '/' . clean_path($path);
 }
 
 function site_url(string $path = ''): string
@@ -178,7 +185,7 @@ function site_url(string $path = ''): string
         $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
         $base = (is_https() ? 'https://' : 'http://') . $host . base_path();
     }
-    return $base . '/' . ltrim($path, '/');
+    return $base . '/' . clean_path($path);
 }
 
 /** Image value may be a full https URL or a path inside the site. */

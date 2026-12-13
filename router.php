@@ -5,4 +5,10 @@ if (preg_match('#^/(data|lib)(/|$)|/\.|^/uploads/.*\.ph#i', $path)) {
     http_response_code(403);
     exit('Forbidden');
 }
+// Same clean addresses as .htaccess.
+if (preg_match('#^/([a-z-]+)$#', $path, $m) && is_file(__DIR__ . "/{$m[1]}.php")) {
+    $_SERVER['SCRIPT_NAME'] = "/{$m[1]}.php";
+    require __DIR__ . "/{$m[1]}.php";
+    return true;
+}
 return false;
