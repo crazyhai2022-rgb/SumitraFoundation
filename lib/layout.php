@@ -77,7 +77,9 @@ fbq('track', 'PageView', {}, {eventID: SF.pageEventId});
         <a href="<?= e(url($href)) ?>"<?= $active === $href ? ' class="on"' : '' ?>><?= e($label) ?></a>
       <?php endforeach ?>
       <a class="cart-link" href="<?= e(url('cart.php')) ?>">🛒 Cart <b data-cart-count>0</b></a>
-      <a class="btn" href="<?= e(url('books.php')) ?>">Shop E-Books</a>
+      <?php if (s('app_on') === '1'): ?>
+        <a class="btn" href="<?= e(url('app.php')) ?>">📱 <?= e(s('app_label')) ?></a>
+      <?php endif ?>
     </nav>
   </div>
 </header>

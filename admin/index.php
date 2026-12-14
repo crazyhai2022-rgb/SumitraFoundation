@@ -40,6 +40,12 @@ const SECTIONS = [
         '_q' => ['Your own questions', 'heading'],
         'ask_custom' => ['One question per line. Put * at the end to make it compulsory (e.g. Date of birth*)', 'area'],
     ]],
+    'app' => ['Free App', [
+        'app_on' => ['Show the app button in the website header', 'toggle'],
+        'app_label' => ['Button text'],
+        'app_link' => ['Play Store link (https://play.google.com/…). If filled, the button opens this'],
+        'app_file' => ['Or upload the APK file (used when the link is empty)', 'apk'],
+    ]],
     'payments' => ['Payment Gateways', [
         '_rz' => ['Razorpay', 'heading'],
         'razorpay_on' => ['Use Razorpay', 'toggle'], 'razorpay_key' => ['Key ID'],
@@ -156,6 +162,28 @@ function save_login_id(string $email, string $phone, string $back): void
     save_setting('admin_phone', $phone === '' ? '' : phone10($phone));
 }
 
+/** Saves the Android app outside the public folders and returns its name. */
+function upload_apk(string $field, string $back): ?string
+{
+    $f = $_FILES[$field] ?? null;
+    if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)) !== 'apk'
+        || file_get_contents($f['tmp_name'], false, null, 0, 2) !== 'PK') {
+        go($back, 'APK not saved: choose an .apk file within the upload limit (' . ini_get('upload_max_filesize') . ').', true);
+    }
+    $dir = DATA_DIR . '/ebooks';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0750, true);
+    }
+    $name = bin2hex(random_bytes(16)) . '.apk';
+    if (!move_uploaded_file($f['tmp_name'], "{$dir}/{$name}")) {
+        go($back, 'APK not saved: check the permissions of the data folder.', true);
+    }
+    return $name;
+}
+
 function csv_cell(mixed $v): string
 {
     $v = (string) $v;
@@ -223,6 +251,10 @@ if ($loggedIn && $post) {
         $back = 's=' . $section;
         // Handle pictures first: a rejected file must not leave the form half saved.
         $uploaded = [];
+        $link = trim((string) ($_POST['app_link'] ?? ''));
+        if ($section === 'app' && $link !== '' && !preg_match('#^https://#i', $link)) {
+            go($back, 'The app link must start with https://', true);
+        }
         foreach (SECTIONS[$section][1] as $key => $def) {
             if (($def[1] ?? '') === 'image') {
                 $uploaded[$key] = upload($key . '_file', $back);
@@ -231,6 +263,15 @@ if ($loggedIn && $post) {
         foreach (SECTIONS[$section][1] as $key => $def) {
             $type = $def[1] ?? 'text';
             if ($type === 'heading') {
+                continue;
+            }
+            if ($type === 'apk') {
+                $apk = upload_apk($key . '_file', $back);
+                if ($apk !== null) {
+                    save_setting($key, $apk);
+                } elseif (isset($_POST[$key . '_remove'])) {
+                    save_setting($key, '');
+                }
                 continue;
             }
             if ($type === 'toggle') {
@@ -380,6 +421,7 @@ function icon(string $name): string
         'chart' => 'M3 3v18h18M7 15l4-5 3 3 6-7',
         'mail' => 'M4 4h16v16H4zM4 6l8 7 8-7',
         'lock' => 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
+        'phone' => 'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2',
         'heart' => 'M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 15 12 21 12 21z',
     ];
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $paths[$name] . '"/></svg>';
@@ -412,6 +454,10 @@ function setting_field(string $key, array $def): void
         echo '<h2>' . e($label) . '</h2>';
     } elseif ($type === 'image') {
         image_field($key, $label, $value);
+    } elseif ($type === 'apk') {
+        echo '<div class="field"><span>' . e($label) . '</span><p class="small">' . ($value !== '' ? '✅ APK uploaded' : 'No APK yet. Upload limit: ' . e(ini_get('upload_max_filesize')))
+            . '</p><input type="file" name="' . $key . '_file" accept=".apk">'
+            . ($value !== '' ? '<label class="check small"><input type="checkbox" name="' . $key . '_remove" value="1"> Remove this APK</label>' : '') . '</div>';
     } elseif ($type === 'toggle') {
         echo '<label class="check"><input type="checkbox" name="' . $key . '" value="1"' . ($value === '1' ? ' checked' : '') . '> ' . e($label) . '</label>';
     } elseif ($type === 'select') {
@@ -546,7 +592,7 @@ $current = $section !== '' ? "s={$section}" : ($list !== '' ? "l={$list}" : ($pa
 
 $menu = [
     '' => [['', 'Dashboard', 'dash'], ['p=orders', 'Orders', 'orders'], ['p=customers', 'Customers', 'users'], ['l=book', 'Products', 'box']],
-    'Store setup' => [['s=payments', 'Payment Gateways', 'card'], ['s=checkout', 'Checkout Form', 'form'], ['s=general', 'General & Branding', 'brand']],
+    'Store setup' => [['s=payments', 'Payment Gateways', 'card'], ['s=checkout', 'Checkout Form', 'form'], ['s=app', 'Free App', 'phone'], ['s=general', 'General & Branding', 'brand']],
     'Website' => [['s=store', 'Home Page', 'home'], ['l=page', 'Pages', 'page'], ['s=policies', 'Policies', 'shield'], ['s=meta', 'Meta Pixel & CAPI', 'chart'], ['p=messages', 'Messages', 'mail']],
 ];
 if ($ngo) {
