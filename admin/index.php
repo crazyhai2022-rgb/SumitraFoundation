@@ -745,6 +745,20 @@ $menu['Account'] = [['p=account', 'Login & Password', 'lock']];
   </div>
 <?php endif ?>
 <script>
+// The host's firewall answers 403 to uploads whose file name has an apostrophe or similar, so tidy the name first.
+document.querySelectorAll('input[type=file]').forEach((input) => {
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const dot = file.name.lastIndexOf('.');
+    const base = file.name.slice(0, dot < 0 ? undefined : dot).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    const name = (base || 'file') + (dot < 0 ? '' : file.name.slice(dot).toLowerCase());
+    if (name === file.name) return;
+    const list = new DataTransfer();
+    list.items.add(new File([file], name, { type: file.type }));
+    input.files = list.files;
+  });
+});
 document.querySelectorAll('input[type=password]').forEach((input) => {
   const wrap = document.createElement('span');
   wrap.className = 'pw';
