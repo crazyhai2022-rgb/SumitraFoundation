@@ -43,6 +43,12 @@ const SECTIONS = [
     'app' => ['Free App', [
         'app_on' => ['Show the app button in the website header', 'toggle'],
         'app_label' => ['Button text'],
+        '_i' => ['App page (shown before the download)', 'heading'],
+        'app_title' => ['App name (empty = business name)'], 'app_icon' => ['App icon (empty = website logo)', 'image'],
+        'app_text' => ['About the app (## heading, - list, blank line = new paragraph)', 'bigarea'],
+        'app_screen' => ['Screenshot of the app (optional)', 'image'],
+        'app_download' => ['Download button text'],
+        '_f' => ['Where the app comes from', 'heading'],
         'app_link' => ['Play Store link (https://play.google.com/…). If filled, the button opens this'],
         'app_file' => ['Or upload the APK file (used when the link is empty)', 'apk'],
     ]],
